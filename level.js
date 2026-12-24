@@ -4,13 +4,13 @@ const MAXLV=1000,CHECK_CAP=100; // höchstens so viele XP pro Tag fürs Abhaken
 const xpFor=l=>Math.round(15*Math.pow(l-1,1.5));
 function levelOf(xp){let a=1,b=MAXLV;while(a<b){const m=Math.ceil((a+b)/2);if(xpFor(m)<=xp)a=m;else b=m-1}return a}
 // [ab Level, Name, Farbe 1, Farbe 2]
-const RANKS=[[1,"Neuling","#5b606d","#5b606d"],[5,"Bronze","#c57b45","#7a4522"],[10,"Silber","#e8edf5","#8c95a5"],[25,"Gold","#ffd96b","#b57b0d"],[50,"Platin","#d8fbff","#62b6c4"],
+const RANKS=[[1,"Neuling","#aeb8ff","#4b57b8"],[5,"Bronze","#c57b45","#7a4522"],[10,"Silber","#e8edf5","#8c95a5"],[25,"Gold","#ffd96b","#b57b0d"],[50,"Platin","#d8fbff","#62b6c4"],
  [75,"Smaragd","#6dffc0","#0b8f5c"],[100,"Saphir","#7ab6ff","#2a3fd0"],[150,"Rubin","#ff8a9b","#b3123b"],[200,"Amethyst","#e0a2ff","#6a1fc2"],[300,"Diamant","#ffffff","#6fd6ff"],
  [400,"Meister","#ffb46b","#ff2d55"],[500,"Großmeister","#ff5fd2","#5b5bff"],[650,"Legende","#fff0a8","#ff7a00"],[800,"Mythisch","#8dfff0","#b84dff"],[1000,"Unsterblich","#fff6c2","#ff3df0"]];
 const rankIndex=l=>{let i=0;while(i+1<RANKS.length&&l>=RANKS[i+1][0])i++;return i};
 // Jede Stufe legt eine Schicht dazu: Schein, Drehung, Funken, zweiter Ring, Strahlen, Halbmond
 function frameEl(level,size,tier=rankIndex(level)){const[,,c1,c2]=RANKS[tier],mini=size==="mini",letter=(S.name||"").trim().charAt(0).toUpperCase();
- const f=h("div",{class:"frame "+(size||"")+(tier>=5?" spinning":"")+(tier>=3?" glowing":"")+(tier===14?" rainbow":""),style:`--c1:${c1};--c2:${c2};--w:${3+Math.min(tier,12)*.45};--g:${tier<3?0:8+tier*2.2}px`},
+ const f=h("div",{class:"frame "+(size||"")+(tier>=5?" spinning":"")+" glowing"+(tier===14?" rainbow":""),style:`--c1:${c1};--c2:${c2};--w:${4.5+Math.min(tier,12)*.4};--g:${10+tier*2.2}px`},
   tier>=9&&!mini?h("i",{class:"rays"}):null,h("i",{class:"rim"}),tier>=8?h("i",{class:"rim2"}):null,
   h("div",{class:"face"},letter||icon("user",mini?20:44)));
  if(tier>=6&&!mini){const n=Math.min(12,(tier-5)*2);for(let i=0;i<n;i++)f.append(h("i",{class:"orb",style:`--a:${360*i/n}deg;--d:${(i%3)*.4}s`}))}
@@ -20,11 +20,13 @@ function levelCard(){const lv=levelOf(S.life||0),t=rankIndex(lv),from=xpFor(lv),
  return h("div",{class:"lvcard",style:`--c1:${RANKS[t][2]};--c2:${RANKS[t][3]}`},frameEl(lv,"big"),h("h2",{},RANKS[t][1]),h("b",{class:"lv"},"Level "+lv),
   h("div",{class:"bar"},h("i",{style:`width:${lv>=MAXLV?100:100*((S.life||0)-from)/(to-from)}%`})),
   h("small",{},lv>=MAXLV?"Höchstes Level erreicht":((S.life||0)-from)+" / "+(to-from)+" XP bis Level "+(lv+1)),
-  next?h("small",{},"Nächster Rahmen: "+next[1]+" ab Level "+next[0]):null,
-  h("details",{class:"more",...(ranksOpen?{open:""}:{}),ontoggle:e=>ranksOpen=e.target.open},h("summary",{},"Alle Rahmen ansehen"),
-   h("div",{class:"ranks"},...RANKS.map(([min,name],i)=>h("div",{class:lv>=min?"":"locked"},frameEl(min,"small",i),h("small",{},name),h("small",{},"ab "+min))))),
-  h("p",{class:"rom"},"Level-XP: Aufgabe, Routine, Gebet je 10, Einkauf 2, höchstens "+CHECK_CAP+" pro Tag. Lernen hat eigene XP und zählt hier nicht."))}
-let ranksOpen=false;
+  next?h("small",{},"Nächster Rahmen: "+next[1]+" ab Level "+next[0]):null)}
+// Übersicht aller Rahmen: eine Zeile pro Stufe
+function rankList(){const lv=levelOf(S.life||0),now=rankIndex(lv);
+ return h("div",{},h("div",{class:"ranks"},...RANKS.map(([min,name],i)=>h("div",{class:"rank"+(i===now?" now":lv<min?" locked":"")},frameEl(min,"small",i),
+   h("div",{},h("b",{},name),h("small",{},"ab Level "+min)),h("em",{},i===now?"Dein Rahmen":lv>=min?icon("check",18):icon("lock",18))))),
+  h("p",{class:"rom",style:"margin-top:14px"},"Level-XP: Aufgabe, Routine, Gebet je 10, Einkauf 2, höchstens "+CHECK_CAP+" pro Tag. Lernen hat eigene XP und zählt hier nicht."))}
+let profileTab="frames";
 function checkLevel(){const lv=levelOf(S.life||0);if(S.lv==null){S.lv=lv;save();return}
  if(lv<=S.lv)return;const rankUp=rankIndex(lv)>rankIndex(S.lv);S.lv=lv;save();
  const show=()=>celebrate(rankUp?"Neuer Rahmen: "+RANKS[rankIndex(lv)][1]:"Level "+lv);document.querySelector(".party")?setTimeout(show,2000):show()}
@@ -41,5 +43,12 @@ put=x=>{const old=x.id?S.items[x.id]:null;
  if(x.kind==="prayer"&&!x.del)for(const k in x.done||{})if(x.done[k]&&!old?.done?.[k])award(saved.id+":"+k,10);
  return saved};
 const plainProfile=profile;
-profile=body=>{plainProfile(body);body.querySelector("h1").after(levelCard())};
+profile=body=>{plainProfile(body);const title=body.querySelector("h1"),card=levelCard();title.after(card);
+ const tabs=h("div",{class:"switch"},...[["frames","Rahmen"],["settings","Einstellungen"]].map(([k,t])=>h("button",{class:profileTab===k?"on":"",onclick:()=>{profileTab=k;home()}},t)));card.after(tabs);
+ if(profileTab==="frames"){while(tabs.nextSibling)tabs.nextSibling.remove();body.append(rankList())}};
+// Level direkt auf der Startseite
+const plainToday=today;
+today=body=>{plainToday(body);const life=S.life||0,lv=levelOf(life),from=xpFor(lv),to=xpFor(lv+1);
+ body.querySelector(".head")?.after(h("button",{class:"lvrow",onclick:()=>{profileTab="frames";go("me")}},frameEl(lv,"small"),
+  h("div",{},h("b",{},"Level "+lv+" · "+RANKS[rankIndex(lv)][1]),h("div",{class:"bar"},h("i",{style:`width:${lv>=MAXLV?100:100*(life-from)/(to-from)}%`})),h("small",{},"Alle Rahmen ansehen"))))};
 addEventListener("DOMContentLoaded",checkLevel);
