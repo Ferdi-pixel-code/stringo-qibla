@@ -86,7 +86,7 @@ function today(body){const t=day(),hour=new Date().getHours();
  const due=items("task").filter(x=>!x.done&&x.date&&x.date<=t).sort(byTime),habits=items("habit"),shop=items("shop").filter(x=>!x.done).length;
  const early=events.concat(items("task").filter(x=>!x.done)).filter(e=>e.date&&+e.remind&&daysTo(e.date)>0&&daysTo(e.date)<=+e.remind).sort(byTime);
  const quick=(ic,label,fn)=>h("button",{class:"quick",onclick:fn},icon(ic,30),h("small",{},label));
- add(body,h("div",{class:"head"},h("div",{},h("div",{class:"rom",style:"text-align:left"},new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})),h("h1",{},(hour<11?"Guten Morgen":hour<18?"Hallo":"Guten Abend")+(S.name?", "+S.name:""))),h("button",{class:"avatar","aria-label":"Profil und Einstellungen",onclick:()=>go("me")},icon("user",22))),
+ add(body,h("div",{class:"head"},h("div",{},h("div",{class:"rom",style:"text-align:left"},new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})),h("h1",{},(hour<11?"Guten Morgen":hour<18?"Hallo":"Guten Abend")+(S.name?", "+S.name:""))),h("button",{class:"avatar","aria-label":"Profil und Einstellungen",onclick:()=>go("me")},frameEl(levelOf(S.life||0),"mini"))),
   h("div",{class:"quicks"},quick("calendar","Termin",()=>openForm("event",{date:t})),quick("bell","Aufgabe",()=>openForm("task",{date:t})),quick("cart","Einkauf",()=>{list="shop";go("lists")}),quick("note","Notiz",()=>openForm("note"))),
   ...timers.map(timerCard),
   hadithCard("home"),

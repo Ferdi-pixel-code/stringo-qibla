@@ -13,7 +13,7 @@ function merge(o){if(!o)return;const done={...S.done};for(const k in o.done||{})
  if(newer)Object.assign(S,{streak:o.streak,last:o.last,today:o.today,todayXp:o.todayXp});
  if(!S.name)S.name=o.name||"";
  if(!S.city&&o.city)Object.assign(S,{city:o.city,method:o.method,asr:o.asr});
- S.xp=Math.max(S.xp,o.xp||0);S.done=done;if(!S.course)S.course=o.course||null}
+ S.xp=Math.max(S.xp,o.xp||0);if(o.life>(S.life||0)){S.life=o.life;S.lv=o.lv}S.done=done;if(!S.course)S.course=o.course||null}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){store();if(doc){const{items,exams,...copy}=JSON.parse(JSON.stringify(S));writing=writing.then(()=>doc.set(copy)).catch(()=>{cloud="Speichern online fehlgeschlagen"})}}
 async function connect(){try{if(!window.claude?.use)return;const user=await claude.use("user"),db=await claude.use("db");if(!user||!db)return;
@@ -121,7 +121,7 @@ function courses(body){const card=id=>{const c=course(id),total=c.units.length*P
 function profile(body){const total=Object.values(S.done).reduce((a,b)=>a+b,0);
  const toggle=(k,t)=>h("button",{class:"opt"+(S[k]?" sel":""),onclick:()=>{S[k]=!S[k];save();home()}},t+": "+(S[k]?"An":"Aus"));
  const name=h("input",{id:"myname",maxlength:"30",placeholder:"Wie heißt du?","aria-label":"Dein Name",onchange:()=>{S.name=name.value.trim();save()}});name.value=S.name;
- body.append(h("h1",{style:"margin-bottom:14px"},"Profil"),h("div",{class:"quickadd"},name),h("div",{class:"stats"},...[["flame",liveStreak(),"Tage-Serie"],["xp",S.xp,"XP gesamt"],["badge",1+Math.floor(S.xp/100),"Level"],["book",total,"Lektionen"]].map(([i,v,t])=>h("div",{},icon(i,28),""+v,h("small",{},t)))),
+ body.append(h("h1",{style:"margin-bottom:14px"},"Profil"),h("div",{class:"quickadd"},name),h("div",{class:"stats"},...[["flame",liveStreak(),"Tage-Serie"],["xp",S.xp,"Lern-XP"],["book",total,"Lektionen"]].map(([i,v,t])=>h("div",{},icon(i,28),""+v,h("small",{},t)))),
  h("h3",{},"Tagesziel"),h("div",{class:"chips"},...[10,30,50,100].map(g=>h("button",{class:"opt"+(S.goal===g?" sel":""),onclick:()=>{S.goal=g;save();home()}},g+" XP"))),
  h("h3",{},"Einstellungen"),h("div",{class:"list"},toggle("vib","Vibration"),toggle("sound","Töne"),h("div",{class:"wrap"},h("button",{class:"opt",onclick:yes},"Vibration testen"),hapOverlay(yes))),
  h("details",{class:"more"},h("summary",{},"Leiste unten höher setzen"),h("div",{class:"chips"},...[[0,"Normal"],[20,"Etwas"],[40,"Mehr"],[60,"Viel"]].map(([v,t])=>h("button",{class:"chip"+((S.lift||0)===v?" on":""),onclick:()=>{S.lift=v;save();applyLift();home()}},t)))),h("h3",{},"Sicherung"),backupBox(),h("h3",{},"Spielstand: "+cloud),...(WEB?[]:[h("claude-share",{})]))}
