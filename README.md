@@ -1,5 +1,4 @@
-# Stringo Qibla
+# Stringo (offline)
 
-Live-Kompass zur Qibla mit Standort per GPS und Gebetszeiten (Diyanet).
-Alles wird auf dem Gerät berechnet; der Standort wird nirgendwohin gesendet.
-Nach dem ersten Öffnen funktioniert die Seite auch ohne Internet.
+Alltags-App fürs Handy: Kalender, Listen, Timer, Ausgaben, Lernen, Gebetszeiten und Qibla.
+Einmal mit Internet öffnen, danach läuft sie auch offline. Einträge und Standort bleiben auf dem Gerät.

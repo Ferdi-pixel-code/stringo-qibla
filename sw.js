@@ -1,9 +1,6 @@
-// Offline: Seite aus dem Speicher zeigen und im Hintergrund erneuern.
-const CACHE="qibla-v1",FILES=["./","index.html","app.js","calc.js","icon.png"];
+// Alle Dateien liegen im Speicher; eine neue Version wird als Ganzes geladen.
+const CACHE="stringo-d6e9919f",FILES=["./", "index.html", "style.css", "icon.png", "data.js", "chess.js", "icons.js", "fx.js", "app.js", "shell.js", "planner.js", "ai.js", "timer.js", "learn.js", "namaz.js", "web.js"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
-self.addEventListener("fetch",e=>{
- const url=new URL(e.request.url);if(e.request.method!=="GET"||url.origin!==location.origin)return;
- e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(e.request,{ignoreSearch:true});
-  const fresh=fetch(e.request,{cache:"no-cache"}).then(r=>{if(r.ok)c.put(e.request,r.clone());return r});
-  if(hit){e.waitUntil(fresh.catch(()=>{}));return hit}return fresh}))});
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>clients.claim())));
+self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||new URL(e.request.url).origin!==location.origin)return;
+ e.respondWith(caches.match(e.request,{ignoreSearch:true,cacheName:CACHE}).then(hit=>hit||fetch(e.request)))});
