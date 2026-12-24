@@ -51,3 +51,6 @@ function locate(){
 
 $("#start").addEventListener("click",start);
 show();setInterval(show,30000);
+
+// einmal online geöffnet, danach auch ohne Internet
+if("serviceWorker" in navigator&&location.protocol==="https:"||location.hostname==="localhost")navigator.serviceWorker?.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{$("#offline").hidden=false}).catch(()=>{});
