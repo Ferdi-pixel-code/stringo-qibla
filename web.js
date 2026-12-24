@@ -27,6 +27,9 @@ if(WEB){
  const choose=setCity;setCity=c=>{S.manual=true;choose(c)};
 
  addEventListener("DOMContentLoaded",()=>{if(location.hash==="#gebet")go("pray");sync();navigator.storage?.persist?.().catch(()=>{});
-  navigator.serviceWorker?.register("sw.js").catch(()=>{})})}
+  cloud="nur auf diesem Gerät · offline noch nicht bereit";
+  // erst melden, wenn wirklich alle Dateien gespeichert sind
+  navigator.serviceWorker?.register("sw.js").catch(()=>{});
+  navigator.serviceWorker?.ready.then(()=>caches.match("index.html")).then(hit=>{if(!hit)return;cloud="nur auf diesem Gerät · offline bereit ✓";if(!localStorage.getItem("stringo-offline")){localStorage.setItem("stringo-offline","1");toast("Bereit für offline ✓")}if(!L&&sub.today)renderPage("today")}).catch(()=>{})})}
 // Kompass startet beim ersten Antippen von „Gebet“ von selbst (das iPhone verlangt dafür einen Tipp)
 if(WEB)addEventListener("click",()=>{if(tab==="pray"&&S.city&&!picking&&!L&&compass!=="an"&&compass!=="start"&&compass!=="fehlt")startCompass()});
