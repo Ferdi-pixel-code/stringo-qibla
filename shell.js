@@ -1,5 +1,5 @@
-// Gerüst: fünf Seiten nebeneinander, mit dem Finger wischen. Die Leiste unten folgt mit.
-const TABS=[["today","home","Heute"],["pray","moon","Gebet"],["ai","ai","KI"],["lists","calendar","Planer"],["learn","book","Lernen"]];
+// Gerüst: vier Seiten nebeneinander, mit dem Finger wischen. Die Leiste unten folgt mit.
+const TABS=[["today","home","Heute"],["pray","moon","Gebet"],["lists","calendar","Planer"],["learn","book","Lernen"]];
 const sub={today:null,learn:null}; // Unterseiten: Profil bzw. Kurswahl
 let shell=null,pager,pill,navBtns,target=null,settle=null;
 const idx=id=>Math.max(0,TABS.findIndex(t=>t[0]===id));
@@ -12,16 +12,15 @@ function buildShell(){
  pager.addEventListener("touchstart",()=>target=null,{passive:true});
  app.replaceChildren(...shell)}
 function renderPage(id){const page=$("#p-"+id),old=page.querySelector(".scroll"),keep=old?.scrollTop||0;
- const view=id==="today"?(sub.today?profile:today):id==="learn"?(sub.learn==="vocab"?vocabView:sub.learn||!S.course?courses:b=>path(b,course(S.course))):{pray:namaz,ai,lists}[id];
+ const view=id==="today"?(sub.today?profile:today):id==="learn"?(sub.learn==="vocab"?vocabView:sub.learn||!S.course?courses:b=>path(b,course(S.course))):{pray:namaz,lists}[id];
  const body=h("div",{class:"scroll"});const focused=page.contains(document.activeElement)?document.activeElement.id:null;
  page.replaceChildren();
  if(id==="learn"&&S.course&&!sub.learn)page.append(h("div",{class:"top"},h("button",{onclick:()=>go("courses"),"aria-label":"Kurs wechseln"},flag(S.course,28)),h("span",{},icon("flame",18),""+liveStreak()),h("span",{},icon("xp",18),S.xp+" XP"),h("span",{},icon("target",18),Math.min(todayXp(),S.goal)+"/"+S.goal)));
  page.append(body);view(body);
- if(id==="ai"){const bar=composer();if(bar)page.append(bar)}
  body.scrollTop=keep;if(focused)document.getElementById(focused)?.focus({preventScroll:true})}
 function home(){L=null;const fresh=!shell||!app.contains(pager);if(fresh)buildShell();
  TABS.forEach(([id])=>renderPage(id));
- const at=idx(tab);if(fresh||target==null&&Math.abs(pager.scrollLeft-at*pager.clientWidth)>2){pager.scrollLeft=at*pager.clientWidth;if(tab==="ai")bottom()}
+ const at=idx(tab);if(fresh||target==null&&Math.abs(pager.scrollLeft-at*pager.clientWidth)>2){pager.scrollLeft=at*pager.clientWidth}
  mark(at);if(shown!==tab)arrive(tab);shown=tab}
 function mark(at){navBtns.forEach((b,n)=>{b.classList.toggle("on",n===at);b.setAttribute("aria-current",n===at?"page":"false")});move()}
 // Markierung und Seiten folgen dem Finger
@@ -42,8 +41,7 @@ function go(t){if(t==="cal"){list="cal";t="lists"}const id=t==="me"?"today":t===
  renderPage(id);const at=idx(id);
  if(at===from){mark(at);arrive(id);return}
  target=at;shown=id;navBtns.forEach((b,n)=>b.classList.toggle("on",n===at));arrive(id);
- pager.scrollTo({left:at*pager.clientWidth,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
- if(id==="ai")bottom()}
+ pager.scrollTo({left:at*pager.clientWidth,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
 addEventListener("resize",()=>{if(shell&&app.contains(pager)){pager.scrollLeft=idx(tab)*pager.clientWidth;move()}});
 
 /* Zahlen zählen beim Ankommen hoch, Ring füllt sich */

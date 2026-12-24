@@ -149,5 +149,49 @@ claude-share{display:block;margin-top:16px}
 .quicks{grid-template-columns:repeat(4,1fr)}.quick .ic{width:60px;height:60px}.quick small{font-size:13px}
 .more{margin-top:24px;text-align:center}.more summary{color:var(--mut);font-size:14px;padding:10px;cursor:pointer;margin-bottom:8px}
 .btn.link{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+
+/* ===== Design 2: ruhiger, weicher, aufgeräumter ===== */
+:root{--bg:#08090c;--card:#131419;--line:#ffffff12;--fg:#f4f5f7;--mut:#8d92a0;--acc:#8b97ff;--sel:#1b1e38}
+h1{font-size:32px;letter-spacing:-.9px}h2{letter-spacing:-.4px}
+h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;margin:28px 6px 10px}
+.scroll{padding:22px 18px 32px}.head{margin-bottom:20px}
+.row,.note,.stats div,.unit,.card,.opt,.progress,.timer,.presets button,.months button,.sunq,.fast>div,.gram,.flash,.hadith,.rate{box-shadow:inset 0 0 0 1px var(--line)}
+.row,.note,.unit,.progress,.timer{border-radius:22px}
+/* Zeilen, die zusammengehören, als eine Karte */
+.row{margin-bottom:10px;padding:12px 18px;min-height:60px;border:0}
+.row:has(+.row){margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:inset 0 0 0 1px var(--line)}
+.row+.row{border-top-left-radius:0;border-top-right-radius:0}
+.row small{margin-top:2px}
+.row.next,.pray.next{background:var(--sel);box-shadow:inset 3px 0 0 var(--acc)}
+.row.soon{box-shadow:inset 3px 0 0 var(--acc)}
+.tick{width:26px;height:26px;border-color:#5b606d}
+.btn{background:var(--acc);color:#0a0b14;border-radius:18px;padding:15px;font-weight:650;box-shadow:0 8px 24px -12px var(--acc)}
+.btn:disabled{box-shadow:none}
+.opt{border-radius:18px;border:0}.opt.sel{box-shadow:inset 0 0 0 1.5px var(--acc)}.opt.good{box-shadow:inset 0 0 0 1.5px var(--g)}.opt.bad{box-shadow:inset 0 0 0 1.5px var(--r)}
+.chip{border-color:var(--line);padding:7px 14px}
+/* Schwebende Leiste */
+.nav{margin:6px 14px max(12px,env(safe-area-inset-bottom));padding:6px;border:0;border-radius:30px;background:#16171dee;box-shadow:inset 0 0 0 1px var(--line),0 12px 32px -12px #000}
+.web .nav{padding-bottom:6px}
+.nav button{min-height:54px;padding:6px 0}.nav button small{font-size:11px;font-weight:600;margin-top:2px}.nav .on{color:var(--acc)}
+.nav .on .ic{transform:scale(1.06)}
+.pill{top:6px;bottom:6px;left:6px;height:auto;width:calc((100% - 12px)/4);border-radius:24px;background:#8b97ff1f}.pill::after{display:none}
+/* Startseite */
+.quicks{gap:10px;margin-bottom:18px}.quick .ic{width:100%;height:64px;border-radius:22px;box-shadow:inset 0 0 0 1px var(--line)}.quick small{font-size:12px;margin-top:7px}
+.quick:nth-child(1) .ic{color:#8b97ff;background:#8b97ff1a}.quick:nth-child(2) .ic{color:#fbbf24;background:#fbbf2417}.quick:nth-child(3) .ic{color:#34d399;background:#34d39917}.quick:nth-child(4) .ic{color:#f0a5ff;background:#f0a5ff17}
+.hadith{border-radius:26px;padding:20px 22px;background:linear-gradient(150deg,#14251f,#131419 70%)}.hadith small{color:#6fd8ad;letter-spacing:.02em}.hadith.home{margin-bottom:12px}
+.hero{border:0;border-radius:28px;padding:22px;background:radial-gradient(120% 130% at 100% 0,#343a82,#181a30 55%,#131419);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:12px}.hero b{font-size:40px;letter-spacing:-1.4px;margin:2px 0}
+.progress{margin-bottom:12px;padding:16px 18px}
+/* Planer */
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.seg button{flex-direction:column;justify-content:center;gap:5px;padding:12px 2px 9px;border-radius:18px;font-size:12px;font-weight:600;border:0;box-shadow:inset 0 0 0 1px var(--line)}.seg .on{background:var(--sel);color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.mhead{margin:4px 0 8px;font-size:17px}
+.cal{background:var(--card);border-radius:26px;padding:14px 10px 10px;box-shadow:inset 0 0 0 1px var(--line);row-gap:4px}
+.cal button{border-radius:50%;border:0}.cal .today{background:var(--acc);color:#0a0b14;font-weight:700}.cal .sel{box-shadow:inset 0 0 0 1.5px var(--acc)}
+/* Formulare */
+.quickadd input,.sheet input,.sheet select,.sheet textarea{border-radius:16px;padding:13px 16px;border-color:var(--line)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc)!important}
+.sheet{background:#000a;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sheet form{border-radius:32px 32px 0 0;background:#101116;padding-top:14px}.sheet form::before{content:"";width:40px;height:5px;border-radius:5px;background:#ffffff26;justify-self:center;grid-column:1/-1}
+.level{padding:18px 6px}.stats div{border-radius:22px}
+.toast{border-radius:30px;bottom:120px}
 /* eigene Seite */
 .web #app{top:env(safe-area-inset-top)}.web .nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}.web .hello .btn{margin-top:14px}

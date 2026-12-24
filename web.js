@@ -1,14 +1,7 @@
-// Eigene Seite (ohne Claude): GPS, Dateien, Chat-Hinweis, offline.
+// Eigene Seite (ohne Claude): GPS, Dateien, offline.
 if(WEB){
  document.documentElement.classList.add("web");
  downloads={save:async({filename,data})=>{const url=URL.createObjectURL(new Blob([data],{type:filename.endsWith(".ics")?"text/calendar":"application/json"})),a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}};
-
- ai=body=>{const off=!navigator.onLine;
-  add(body,h("div",{class:"head"},h("h1",{},"KI")),h("div",{class:"hello"},icon("ai",40),h("h2",{},off?"Keine Internetverbindung":"Chat nur im Claude-Stringo"),
-   h("p",{class:"rom"},off?"Der Chat ist gerade nicht verfügbar. Alles andere funktioniert weiter.":"Diese Offline-Version hat keinen KI-Chat. Deine Einträge kannst du unter Profil → Sicherung übertragen."),
-   off?null:h("a",{class:"btn link",href:"https://claude.ai/artifact/VicQuERngu4WxVdttJTSyA",target:"_blank",rel:"noopener"},"Claude-Stringo öffnen")))};
- composer=()=>null;
- addEventListener("online",()=>{if(!L)home()});addEventListener("offline",()=>{if(!L)home()});
 
  // Standort und Kompass laufen nur, solange die Gebetsseite offen ist
  let gpsError="",watch=null,active=false;

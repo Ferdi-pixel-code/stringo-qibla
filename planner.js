@@ -150,5 +150,5 @@ const rung=new Set();
 setInterval(()=>{const d=day(),now=new Date().toTimeString().slice(0,5);
  for(const x of items("task").concat(items("event")))if(!x.done&&x.time&&onDay(x,d)&&x.time===now&&!rung.has(x.id)){rung.add(x.id);yes();toast("Erinnerung: "+x.name)}},15000);
 window.claude?.hot?.snapshot(()=>({draft,tab,list,shopText}));
-function restore(d){if(!d?.tab)return;list=d.list;shopText=d.shopText;tab=d.tab;home();if(d.draft)openForm(d.draft.kind,d.draft)}
+function restore(d){if(!d?.tab||!TABS.some(t=>t[0]===d.tab))return;list=d.list;shopText=d.shopText;tab=d.tab;home();if(d.draft)openForm(d.draft.kind,d.draft)}
 addEventListener("DOMContentLoaded",()=>window.claude?.hot?.ready?window.claude.hot.ready(restore):restore(window.claude?.hot?.data));

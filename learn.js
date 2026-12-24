@@ -14,6 +14,8 @@ const langUnits=()=>UNITS.concat([["Sätze","chat"]],EXTRA);
 /* ---- Einheiten erzeugen und speichern ---- */
 const UKEY=(c,u)=>"fuxi-unit-"+c+"-"+u;
 let unitCol=null,making=false;
+// Claude erstellt neue Lektionen und Wörter im Hintergrund
+let sample=null;(async()=>{try{sample=await window.claude?.use?.("sample")||null}catch(e){}})();
 const cached=(c,u)=>{try{return JSON.parse(localStorage.getItem(UKEY(c,u)))}catch(e){return null}};
 const uniq=(a,k)=>a.filter((x,i)=>a.findIndex(y=>y[k]===x[k])===i);
 function clean(d){const words=uniq(uniq((d?.words||[]).filter(w=>w&&typeof w.t==="string"&&typeof w.de==="string"&&w.t&&w.de).map(w=>({t:w.t.slice(0,60),r:String(w.r||"").slice(0,80),de:w.de.slice(0,80)})),"t"),"de");
@@ -103,4 +105,3 @@ async function moreWords(c,u,btn){if(!sample||btn.disabled)return;btn.disabled=t
 Antworte nur mit JSON: [{"t":"Wort","r":"Lautschrift oder leer","de":"deutsche Bedeutung"}]`,{cache:false});
   const n=addWords(c,(Array.isArray(d)?d:[]).filter(w=>typeof w?.t==="string"&&typeof w?.de==="string").map(w=>({t:w.t.slice(0,60),de:w.de.slice(0,80),r:String(w.r||"").slice(0,80)})));toast(n+" neue Wörter in deiner Liste");home()}
  catch(e){toast("Das hat nicht geklappt");btn.disabled=false;btn.textContent="+20 Wörter"}}
-function talk(c,u){chat=[];web=false;go("ai");ask(`Übe mit mir ${LANG[c].n} auf Niveau ${PLAN[u]} zum Thema "${langUnits()[u][0]}". Führe ein Gespräch in der Sprache, stelle immer nur eine Frage und korrigiere meine Fehler kurz auf Deutsch.`)}
