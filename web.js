@@ -30,3 +30,5 @@ if(WEB){
 
  addEventListener("DOMContentLoaded",()=>{if(location.hash==="#gebet")go("pray");locate();navigator.storage?.persist?.().catch(()=>{});
   navigator.serviceWorker?.register("sw.js").catch(()=>{})})}
+// Kompass startet beim ersten Antippen von „Gebet“ von selbst (das iPhone verlangt dafür einen Tipp)
+if(WEB)addEventListener("click",()=>{if(tab==="pray"&&S.city&&!picking&&!L&&compass!=="an"&&compass!=="start"&&compass!=="fehlt")startCompass()});
