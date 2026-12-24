@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Qibla">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Stringo Qibla</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0b0c0f;color:#f2f3f5;font:16px/1.4 -apple-system,system-ui,sans-serif;text-align:center;transition:background .35s;padding:calc(20px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;min-height:100vh}
+html{background:#0b0c0f}body.facing{background:#0e3b29}
+h1{font-size:26px;margin-bottom:4px}.mut{color:#8b909c;font-size:14px}
+svg{width:100%;max-width:330px;margin:22px auto 10px;display:block;overflow:visible}
+.face{fill:#15171c;stroke:#23262e;stroke-width:3}.facing .face{fill:#12533a;stroke:#34d399}
+.dial{transform-origin:100px 100px;transition:transform .12s linear}.tick{stroke:#8b909c;stroke-width:1.5}text{fill:#8b909c;font-size:15px;font-weight:700;text-anchor:middle}
+.needle{fill:#7c8cff}.facing .needle{fill:#34d399}
+#hint{font-size:19px;font-weight:700;min-height:28px;margin:6px 0}.facing #hint{color:#34d399}
+button{width:100%;border:0;border-radius:16px;padding:16px;font-family:inherit;font-size:17px;font-weight:600;background:#f2f3f5;color:#0b0c0f;margin:12px 0;cursor:pointer}
+ul{list-style:none;padding:0;margin-top:22px;display:grid;gap:8px}
+li{display:flex;justify-content:space-between;background:#15171c;border:1px solid transparent;border-radius:16px;padding:13px 16px;font-variant-numeric:tabular-nums}li.next{border-color:#7c8cff}
+[hidden]{display:none!important}
+</style></head><body>
+<h1>Qibla</h1>
+<p class="mut" id="place">Tippe auf Start und erlaube Standort und Kompass.</p>
+<svg viewBox="0 0 200 200" role="img" aria-label="Kompass zur Qibla">
+ <g class="dial" id="dial"><circle class="face" cx="100" cy="100" r="92"/><g id="ticks"></g>
+  <text x="100" y="34">N</text><text x="172" y="105">O</text><text x="100" y="177">S</text><text x="28" y="105">W</text>
+  <g id="mecca" hidden><path class="needle" d="M100 30l11 30h-7v40h-8V60h-7z"/><rect x="91" y="8" width="18" height="16" rx="2" fill="#000" stroke="#666"/><path d="M91 13h18" stroke="#fbbf24" stroke-width="3"/></g>
+  <circle cx="100" cy="100" r="5" fill="#f2f3f5"/></g>
+ <path d="M100 12l-8-12h16z" fill="#f2f3f5"/>
+</svg>
+<p id="hint" aria-live="polite"></p>
+<p class="mut" id="deg"></p>
+<button id="start">Start</button>
+<ul id="times"></ul>
+<p class="mut" id="note" hidden style="margin-top:14px">Berechnet nach Diyanet. Vergleiche die Zeiten einmal mit deiner Moschee. Dein Standort bleibt auf diesem Gerät.</p>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body></html>
