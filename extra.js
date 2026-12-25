@@ -1,0 +1,84 @@
+// Abzeichen, Serien-Flamme, Gebets-Statistik, Dhikr-Zähler, Ramadan-Modus.
+const five=PRAYERS.filter(p=>p[0]!=="sunrise");
+const records=kind=>items(kind).sort((a,b)=>a.id.localeCompare(b.id));
+const dayOf=r=>r.id.slice(3);
+const nextDay=d=>new Date(Date.parse(d)+864e5).toISOString().slice(0,10);
+// längste Folge aufeinanderfolgender Tage
+function longest(dates){let best=0,n=0,prev="";for(const d of [...new Set(dates)].sort()){n=prev&&nextDay(prev)===d?n+1:1;prev=d;best=Math.max(best,n)}return best}
+
+/* ---- Serien-Flamme ---- */
+const fireDays=()=>S.fire&&(S.fire.last===day()||S.fire.last===day(-1))?S.fire.n:0;
+const FLAMES=[[0,"#5b606d","#3a3f49"],[1,"#ffb347","#ff6a00"],[3,"#ffd166","#ff5400"],[7,"#ffe066","#ff2d55"],[14,"#ff9ee5","#b5179e"],[30,"#9ad1ff","#3a0ca3"],[100,"#aaffe0","#00a878"],[365,"#ffffff","#ffd000"]];
+function flameEl(size){const n=fireDays();let t=0;while(t+1<FLAMES.length&&n>=FLAMES[t+1][0])t++;const[,a,b]=FLAMES[t],px=Math.round(size*(.7+t*.07)),id="fl"+rnd(1e9);
+ const el=h("div",{class:"flame"+(n?" lit":""),style:`--glow:${a};--g:${t*3}px`,"aria-label":"Serie "+n+" Tage"});
+ el.innerHTML=`<svg viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path fill="url(#${id})" d="M13 1c1 4-1 5.500-3 8-1 1.300-2 2.500-2 4-1.200-.6-1.800-1.800-2-3-1.500 1.700-2.500 4-2.500 6 0 4 3.800 7 8.500 7s8.500-3 8.500-7.500c0-6.500-6-9-7.500-14.5z"/>${n?'<path fill="#fff7d6" opacity=".85" d="M12.300 13c.3 2-2.800 3-2.800 5.700 0 1.600 1.200 2.800 2.800 2.800s2.900-1.200 2.900-2.900c0-2.600-2.400-3.400-2.900-5.600z"/>':""}</svg>`;
+ el.append(h("b",{},""+n));return el}
+
+/* ---- Abzeichen ---- */
+function badgeData(){const prayers=records("prayer"),done=r=>five.filter(([k])=>r.done?.[k]).length,full=prayers.filter(r=>done(r)===5).map(dayOf),
+ count=prayers.reduce((n,r)=>n+done(r),0),row_=longest(full),habit=Math.max(0,...items("habit").map(x=>longest(Object.keys(x.days||{}).filter(d=>x.days[d])))),
+ tasks=Math.max(S.cnt?.task||0,items("task").filter(x=>x.done).length),dh=S.dhikr?.total||0,fire=Math.max(S.fire?.best||0,0),fast=records("fast").filter(r=>r.done).length;
+ return[["moon","Erstes Gebet","1 Gebet abgehakt",count,1],["moon","Voller Tag","Alle 5 Gebete an einem Tag",full.length,1],["moon","Standhaft","7 Tage in Folge alle 5 Gebete",row_,7],["moon","Unerschütterlich","30 Tage in Folge alle 5 Gebete",row_,30],["moon","1000 Gebete","1000 Gebete abgehakt",count,1000],
+  ["check","Losgelegt","1 Aufgabe erledigt",tasks,1],["check","Fleißig","25 Aufgaben erledigt",tasks,25],["check","Macher","100 Aufgaben erledigt",tasks,100],["check","Maschine","500 Aufgaben erledigt",tasks,500],
+  ["bell","Eine Woche dran","Eine Routine 7 Tage in Folge",habit,7],["bell","Gewohnheitstier","Eine Routine 30 Tage in Folge",habit,30],["bell","Eiserner Wille","Eine Routine 100 Tage in Folge",habit,100],
+  ["flame","Funke","7 Tage in Folge etwas geschafft",fire,7],["flame","Feuer","30 Tage in Folge etwas geschafft",fire,30],["flame","Ewige Flamme","365 Tage in Folge etwas geschafft",fire,365],
+  ["xp","Dhikr 1000","1000 mal Dhikr",dh,1000],["xp","Dhikr 10.000","10.000 mal Dhikr",dh,10000],
+  ["badge","Fastenbeginn","1 Tag gefastet",fast,1],["badge","Ramadan geschafft","29 Tage gefastet",fast,29]].map(([ic,name,text,have,need])=>({ic,name,text,have:Math.min(have,need),need}))}
+function badgeList(){const all=badgeData(),got=all.filter(b=>b.have>=b.need).length;
+ return h("div",{},h("p",{class:"rom",style:"margin-bottom:12px"},got+" von "+all.length+" freigeschaltet"),h("div",{class:"badges"},...all.map(b=>h("div",{class:"medal"+(b.have>=b.need?" won_":"")},h("i",{},icon(b.ic,28)),h("b",{},b.name),h("small",{},b.text),
+   b.have>=b.need?h("em",{},"Geschafft"):h("div",{class:"bar"},h("i",{style:`width:${100*b.have/b.need}%`}))))))}
+function checkBadges(){const names=badgeData().filter(b=>b.have>=b.need).map(b=>b.name);if(!S.badges){S.badges=names;store();return}
+ const fresh=names.filter(n=>!S.badges.includes(n));if(!fresh.length)return;S.badges=[...S.badges,...fresh];save();
+ const show=()=>celebrate("Abzeichen: "+fresh[0]);setTimeout(()=>document.querySelector(".party")?setTimeout(show,2000):show(),500)}
+const putBefore=put;
+put=x=>{const saved=putBefore(x);if(["task","habit","prayer","fast"].includes(x.kind))checkBadges();return saved};
+
+/* ---- Gebets-Statistik ---- */
+let statMonth=null;
+function prayerStats(){if(!statMonth)statMonth=day().slice(0,7);
+ const[y,m]=statMonth.split("-").map(Number),len=new Date(y,m,0).getDate(),recs=records("prayer"),first=recs.find(r=>five.some(([k])=>r.done?.[k])),start=first?dayOf(first):day();
+ const dates=Array.from({length:len},(_,i)=>statMonth+"-"+String(i+1).padStart(2,"0")),counted=dates.filter(d=>d>=start&&d<=day()),done=d=>S.items["pr-"+d]?.done||{};
+ const total=counted.reduce((n,d)=>n+five.filter(([k])=>done(d)[k]).length,0),possible=counted.length*5,pct=possible?Math.round(100*total/possible):0;
+ const step=d=>{statMonth=new Date(y,m-1+d,1).toLocaleDateString("sv").slice(0,7);home()},lead=(new Date(y,m-1,1).getDay()+6)%7;
+ return h("div",{},h("div",{class:"mhead"},h("button",{onclick:()=>step(-1),"aria-label":"Voriger Monat"},"‹"),h("div",{},new Date(y,m-1,1).toLocaleDateString("de-DE",{month:"long",year:"numeric"})),h("button",{onclick:()=>step(1),"aria-label":"Nächster Monat"},"›")),
+  h("div",{class:"hero"},h("small",{},"Geschafft"),h("b",{},pct+" %"),h("small",{},total+" von "+possible+" Gebeten")),
+  h("div",{class:"cal stat"},...["Mo","Di","Mi","Do","Fr","Sa","So"].map(d=>h("small",{},d)),...Array.from({length:lead},()=>h("span")),
+   ...dates.map((d,i)=>{const n=five.filter(([k])=>done(d)[k]).length,past=d>=start&&d<=day();return h("span",{class:"day"+(n===5?" full":n?" some":past&&d<day()?" miss":"")+(d===day()?" now":""),"aria-label":(i+1)+": "+n+" von 5"},""+(i+1),h("small",{},past?n+"/5":""))})),
+  h("h3",{},"Je Gebet"),...five.map(([k,name])=>{const n=counted.filter(d=>done(d)[k]).length;return h("div",{class:"pstat"},h("span",{},name),h("div",{class:"bar"},h("i",{style:`width:${counted.length?100*n/counted.length:0}%`})),h("small",{},n+"/"+counted.length))}),
+  h("p",{class:"rom",style:"margin-top:12px"},"Gezählt wird ab deinem ersten abgehakten Gebet."))}
+
+/* ---- Dhikr ---- */
+const DHIKR=[["SubhanAllah",33],["Alhamdulillah",33],["Allahu akbar",34],["La ilaha illallah",100],["Astaghfirullah",100]];
+let dhikrSave=null;
+function dhikrState(){S.dhikr=S.dhikr||{total:0,p:0,cur:0};if(S.dhikr.d!==day()){S.dhikr.d=day();S.dhikr.today=0}return S.dhikr}
+function dhikrView(){const s=dhikrState(),goal=()=>DHIKR[s.p][1],num=h("b",{},""+s.cur),sub_=h("small",{},"von "+goal()),today_=h("p",{class:"rom"}),ringEl=h("div",{class:"dring"});
+ const paint=()=>{num.textContent=s.cur;sub_.textContent="von "+goal();ringEl.style.setProperty("--p",Math.min(100,100*s.cur/goal())+"%");today_.textContent="Heute "+s.today+" · Gesamt "+s.total};
+ const tap=fromSwitch=>{if(s.cur>=goal())s.cur=0;s.cur++;s.today++;s.total++;const full=s.cur===goal();
+  if(full){tone([659,988]);if(S.vib)try{navigator.vibrate?.([80,60,80])}catch(e){}burst(ringEl,true)}else if(!fromSwitch&&S.vib)try{navigator.vibrate?.(15)}catch(e){}
+  paint();ringEl.classList.remove("tap");void ringEl.offsetWidth;ringEl.classList.add("tap");store();clearTimeout(dhikrSave);dhikrSave=setTimeout(()=>{save();checkBadges()},1200)};
+ add(ringEl,h("button",{class:"dbtn",onclick:()=>tap(),"aria-label":"Zählen"},num,sub_),hapOverlay(tap));paint();
+ return h("div",{class:"dhikr"},h("div",{class:"chips"},...DHIKR.map(([name],i)=>h("button",{class:"chip"+(s.p===i?" on":""),onclick:()=>{s.p=i;s.cur=0;store();home()}},name))),
+  h("h2",{},DHIKR[s.p][0]),ringEl,today_,h("button",{class:"chip",onclick:()=>{s.cur=0;store();paint()}},"Zähler auf 0"))}
+
+/* ---- Gebetsseite mit drei Reitern ---- */
+const plainNamaz=namaz;
+namaz=body=>{const tabs=()=>h("div",{class:"switch three"},...[["today","Heute"],["stats","Statistik"],["dhikr","Dhikr"]].map(([k,t])=>h("button",{class:prayView===k?"on":"",onclick:()=>{prayView=k;home()}},t)));
+ if(prayView==="today"){plainNamaz(body);body.querySelector(".head")?.after(tabs());return}
+ add(body,h("div",{class:"head"},h("h1",{},"Gebet")),tabs(),prayView==="stats"?prayerStats():dhikrView())};
+
+/* ---- Ramadan ---- */
+const ramadanNow=()=>hijri().ramadan,ramadanOn=()=>S.ramadan===true||ramadanNow();
+function ramadanCard(){const fid="fa-"+day(),fasted=!!S.items[fid]?.done&&!S.items[fid].del,count=records("fast").filter(r=>r.done).length,hj=hijri();
+ const card=h("div",{class:"ramadan"},h("div",{class:"rhead"},icon("moon",28),h("div",{},h("b",{},"Ramadan Mubarak"),h("small",{},ramadanNow()?hj.text:"Vorschau · es ist gerade nicht Ramadan"))));
+ if(S.city){const t=timesFor(nowAt(S.city).date),[label,val]=fastState();
+  add(card,h("small",{id:"ram-label"},label),h("strong",{id:"ram-left"},val),h("div",{class:"rtimes"},h("span",{},"Sahur bis ",h("b",{},t.fajr)),h("span",{},"Iftar ",h("b",{},t.maghrib))))}
+ else add(card,h("button",{class:"chip",onclick:()=>go("pray")},"Standort einstellen für die Iftar-Zeit"));
+ add(card,h("button",{class:"btn"+(fasted?" fasted":""),onclick:e=>{put({id:fid,kind:"fast",done:!fasted});if(!fasted){award("fast:"+day(),10);yes();burst(e.currentTarget,true)}home()}},fasted?"✓ Heute gefastet":"Heute gefastet"),h("small",{},count+(count===1?" Tag":" Tage")+" gefastet"));
+ return card}
+setInterval(()=>{if(!S.city||!$("#ram-left"))return;const[label,val]=fastState();$("#ram-label").textContent=label;$("#ram-left").textContent=val},1000);
+const todayBefore=today;
+today=body=>{todayBefore(body);if(ramadanOn())body.querySelector(".lvrow")?.after(ramadanCard())};
+
+const mergeBefore=merge;
+merge=o=>{mergeBefore(o);if(!o)return;if((o.cnt?.task||0)>(S.cnt?.task||0))S.cnt=o.cnt;if(o.fire&&(!S.fire||o.fire.last>S.fire.last))S.fire=o.fire;if((o.dhikr?.total||0)>(S.dhikr?.total||0))S.dhikr=o.dhikr;if(o.ramadan)S.ramadan=true};
+addEventListener("DOMContentLoaded",checkBadges);

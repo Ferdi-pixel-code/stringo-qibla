@@ -34,4 +34,4 @@ if(WEB){
   navigator.serviceWorker?.register("sw.js").then(r=>document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
   navigator.serviceWorker?.ready.then(()=>caches.match("index.html")).then(hit=>{if(!hit)return;cloud="nur auf diesem Gerät · offline bereit ✓";if(!localStorage.getItem("stringo-offline")){localStorage.setItem("stringo-offline","1");toast("Bereit für offline ✓")}if(!L&&sub.today)renderPage("today")}).catch(()=>{})})}
 // Kompass startet beim ersten Antippen von „Gebet“ von selbst (das iPhone verlangt dafür einen Tipp)
-if(WEB)addEventListener("click",()=>{if(tab==="pray"&&S.city&&!picking&&!L&&compass!=="an"&&compass!=="start"&&compass!=="fehlt")startCompass()});
+if(WEB)addEventListener("click",()=>{if(tab==="pray"&&prayView==="today"&&S.city&&!picking&&!L&&compass!=="an"&&compass!=="start"&&compass!=="fehlt")startCompass()});

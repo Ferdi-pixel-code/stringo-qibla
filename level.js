@@ -17,7 +17,7 @@ function frameEl(level,size,tier=rankIndex(level)){const[,,c1,c2]=RANKS[tier],mi
  if(tier>=11&&!mini){const c=h("span",{class:"crown"});c.innerHTML='<svg viewBox="0 0 40 40" width="34" height="34"><path d="M27 6a15 15 0 1 0 7 22A12.5 12.5 0 0 1 27 6z"/></svg>';f.append(c)}
  return f}
 function levelCard(){const lv=levelOf(S.life||0),t=rankIndex(lv),from=xpFor(lv),to=xpFor(lv+1),next=RANKS[t+1];
- return h("div",{class:"lvcard",style:`--c1:${RANKS[t][2]};--c2:${RANKS[t][3]}`},frameEl(lv,"big"),h("h2",{},RANKS[t][1]),h("b",{class:"lv"},"Level "+lv),
+ return h("div",{class:"lvcard",style:`--c1:${RANKS[t][2]};--c2:${RANKS[t][3]}`},frameEl(lv,"big"),h("div",{class:"firerow"},flameEl(30),h("small",{},"Tage-Serie")),h("h2",{},RANKS[t][1]),h("b",{class:"lv"},"Level "+lv),
   h("div",{class:"bar"},h("i",{style:`width:${lv>=MAXLV?100:100*((S.life||0)-from)/(to-from)}%`})),
   h("small",{},lv>=MAXLV?"Höchstes Level erreicht":((S.life||0)-from)+" / "+(to-from)+" XP bis Level "+(lv+1)),
   next?h("small",{},"Nächster Rahmen: "+next[1]+" ab Level "+next[0]):null)}
@@ -32,6 +32,9 @@ function checkLevel(){const lv=levelOf(S.life||0);if(S.lv==null){S.lv=lv;save();
  const show=()=>celebrate(rankUp?"Neuer Rahmen: "+RANKS[rankIndex(lv)][1]:"Level "+lv);document.querySelector(".party")?setTimeout(show,2000):show()}
 // XP fürs Abhaken: jede Sache zählt nur einmal
 function award(key,xp){if(S.got?.d!==day())S.got={d:day(),k:[],n:0};if(S.got.k.includes(key))return;S.got.k.push(key);
+ if(key.startsWith("task:"))S.cnt={...S.cnt,task:(S.cnt?.task||0)+1};
+ // Serien-Flamme: jeder Tag, an dem etwas geschafft wird
+ if(S.fire?.last!==day()){const n=S.fire?.last===day(-1)?S.fire.n+1:1;S.fire={last:day(),n,best:Math.max(n,S.fire?.best||0)}}
  const gain=Math.min(xp,CHECK_CAP-S.got.n);if(gain<=0){save();return}S.got.n+=gain;S.life=(S.life||0)+gain;save();toast("+"+gain+" XP");checkLevel()}
 const plainPut=put;
 put=x=>{const old=x.id?S.items[x.id]:null;
@@ -44,11 +47,11 @@ put=x=>{const old=x.id?S.items[x.id]:null;
  return saved};
 const plainProfile=profile;
 profile=body=>{plainProfile(body);const title=body.querySelector("h1"),card=levelCard();title.after(card);
- const tabs=h("div",{class:"switch"},...[["frames","Rahmen"],["settings","Einstellungen"]].map(([k,t])=>h("button",{class:profileTab===k?"on":"",onclick:()=>{profileTab=k;home()}},t)));card.after(tabs);
- if(profileTab==="frames"){while(tabs.nextSibling)tabs.nextSibling.remove();body.append(rankList())}};
+ const tabs=h("div",{class:"switch three"},...[["frames","Rahmen"],["badges","Abzeichen"],["settings","Einstellungen"]].map(([k,t])=>h("button",{class:profileTab===k?"on":"",onclick:()=>{profileTab=k;home()}},t)));card.after(tabs);
+ if(profileTab!=="settings"){while(tabs.nextSibling)tabs.nextSibling.remove();body.append(profileTab==="frames"?rankList():badgeList())}};
 // Level direkt auf der Startseite
 const plainToday=today;
 today=body=>{plainToday(body);const life=S.life||0,lv=levelOf(life),from=xpFor(lv),to=xpFor(lv+1);
  body.querySelector(".head")?.after(h("button",{class:"lvrow",onclick:()=>{profileTab="frames";go("me")}},frameEl(lv,"small"),
-  h("div",{},h("b",{},"Level "+lv+" · "+RANKS[rankIndex(lv)][1]),h("div",{class:"bar"},h("i",{style:`width:${lv>=MAXLV?100:100*(life-from)/(to-from)}%`})),h("small",{},"Alle Rahmen ansehen"))))};
+  h("div",{},h("b",{},"Level "+lv+" · "+RANKS[rankIndex(lv)][1]),h("div",{class:"bar"},h("i",{style:`width:${lv>=MAXLV?100:100*(life-from)/(to-from)}%`})),h("small",{},"Alle Rahmen ansehen")),flameEl(34)))};
 addEventListener("DOMContentLoaded",checkLevel);

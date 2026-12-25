@@ -82,7 +82,7 @@ function compassView(){const q=qibla(S.city),el=h("div",{class:"compass"});
  el.innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="Qibla ${Math.round(q)} Grad ab Norden"><g class="dial"><circle cx="100" cy="100" r="92"/>${Array.from({length:36},(_,i)=>`<path d="M100 10v${i%9?5:10}" transform="rotate(${i*10} 100 100)"/>`).join("")}<text x="100" y="34">N</text><text x="172" y="105">O</text><text x="100" y="177">S</text><text x="28" y="105">W</text><g transform="rotate(${q} 100 100)"><path class="needle" d="M100 30l11 30h-7v40h-8V60h-7z"/><rect class="kaaba" x="91" y="8" width="18" height="16" rx="2"/><path class="gold" d="M91 13h18"/></g><circle class="mid" cx="100" cy="100" r="5"/></g><path class="target" d="M100 12l-8-12h16z"/></svg>`;return el}
 
 /* ---- Ansicht ---- */
-let picking=false,citySearch="",prayOpen=false;
+let picking=false,citySearch="",prayOpen=false,prayView="today";
 function setCity(c){S.city=c;picking=false;citySearch="";save();home()}
 function cityPicker(body){const list=h("div"),own={lat:"",lon:""};
  const fill=()=>list.replaceChildren(...CITIES.filter(c=>c[0].toLowerCase().includes(citySearch.toLowerCase())).slice(0,40).map(([name,lat,lon,tz])=>row(name,null,()=>setCity({name,lat,lon,tz}))));
