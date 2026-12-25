@@ -85,7 +85,7 @@ const sec=(id,...nodes)=>nodes.filter(Boolean).map(n=>(n.dataset.s=id,n));
 function today(body){const t=day(),hour=new Date().getHours();
  const events=items("event"),exam=events.filter(e=>e.type==="Klausur"&&e.date>=t).sort(byTime)[0];
  const todays=events.filter(e=>onDay(e,t)).sort(byTime),soon=events.filter(e=>{const n=daysTo(nextDate(e));return n>0&&n<=7}).sort((a,b)=>(nextDate(a)).localeCompare(nextDate(b)));
- const due=items("task").filter(x=>!x.done&&x.date&&x.date<=t).sort(byTime),habits=items("habit"),shop=items("shop").filter(x=>!x.done).length;
+ const due=items("task").filter(x=>x.date&&x.date<=t&&(!x.done||new Date(x.at).toLocaleDateString("sv")===t)).sort(byTime),habits=items("habit"),shop=items("shop").filter(x=>!x.done).length;
  const early=events.concat(items("task").filter(x=>!x.done)).filter(e=>e.date&&+e.remind&&daysTo(e.date)>0&&daysTo(e.date)<=+e.remind).sort(byTime);
  const quick=(ic,label,fn)=>h("button",{class:"quick",onclick:fn},icon(ic,30),h("small",{},label));
  add(body,h("div",{class:"head"},h("div",{},h("div",{class:"rom",style:"text-align:left"},new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})),h("h1",{},(hour<11?"Guten Morgen":hour<18?"Hallo":"Guten Abend")+(S.name?", "+S.name:""))),h("button",{class:"avatar","aria-label":"Profil und Einstellungen",onclick:()=>go("me")},frameEl(levelOf(S.life||0),"mini"))),
