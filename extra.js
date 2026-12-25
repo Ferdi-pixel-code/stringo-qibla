@@ -172,7 +172,7 @@ function storyHelp(i){const[easy,meaning,lessons]=STORY_HELP[i];return h("div",{
  h("h3",{},"Das kannst du daraus lernen"),h("ul",{},...lessons.map(t=>h("li",{},t))),h("cite",{},"Vereinfachte Erklärung. Bei Fragen hilft dir der Imam deiner Moschee."))}
 function openStory(){const i=Math.floor(Date.parse(day())/864e5)%STORIES.length,[title,text,source]=STORIES[i],close=()=>sheet.remove();
  const sheet=h("div",{class:"sheet",onclick:e=>{if(e.target===sheet)close()}},h("form",{class:"story",onsubmit:e=>e.preventDefault()},h("small",{},"Geschichte des Tages · Prophet Muhammad ﷺ"),h("h2",{},title),...text.split("\n\n").map(p=>h("p",{},p)),h("cite",{},"Sahih "+source+" · nacherzählt"),
-  h("button",{class:"opt",type:"button",onclick:e=>{const help=storyHelp(i);e.currentTarget.replaceWith(help);help.scrollIntoView({behavior:"smooth",block:"start"})}},"Nicht verstanden? Geschichte erklären"),h("button",{class:"btn",type:"button",onclick:close},"Fertig")));
+  storyHelp(i),h("button",{class:"btn",type:"button",onclick:close},"Fertig")));
  document.body.append(sheet)}
 const todayWithStory=today;
 today=body=>{todayWithStory(body);const card=body.querySelector(".hadith.home");if(!card)return;card.onclick=openStory;card.setAttribute("role","button");card.tabIndex=0;card.append(h("span",{class:"readmore"},"Geschichte lesen ›"))};
