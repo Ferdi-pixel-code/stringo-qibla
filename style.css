@@ -269,3 +269,10 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc)!import
 .scroll{overflow-x:hidden}.page,.row,.tickwrap,.hap{overflow-x:clip}
 /* eigene Seite */
 .web #app{top:env(safe-area-inset-top)}.web .nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}.web .hello .btn{margin-top:14px}
+.switch.four{grid-template-columns:repeat(4,1fr)}.switch.four button{font-size:12px;padding:11px 0}
+.statview>.chips{margin-bottom:4px}.statview>.chip,.statview>button.chip{display:block;margin:10px auto 0}.statview .stats div{font-size:20px;min-width:0;overflow-wrap:anywhere;padding:13px 10px}
+.statview .pstat{grid-template-columns:118px 1fr 52px}.stnote{font-size:12px;margin-top:8px}
+.week7{margin:10px 0;padding:14px 12px 10px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.week7 figcaption{font-size:13px;color:var(--mut);margin-bottom:10px}
+.week7>div{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.week7 span{display:grid;justify-items:center;gap:6px;min-width:0}.week7 b{font-size:11px;font-weight:600}.week7 small{font-size:11px;color:var(--mut)}.week7 .now small{color:var(--acc);font-weight:700}
+.week7 em{display:flex;align-items:flex-end;justify-content:center;width:100%;height:72px;border-bottom:1px solid var(--line)}.week7 i{width:18px;border-radius:4px 4px 0 0;background:var(--acc)}
+.sthabit{display:grid;gap:5px;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.sthabit small{color:var(--mut);font-size:12px}.stline{display:flex;align-items:center;gap:10px}.stline .bar i{background:var(--g)}

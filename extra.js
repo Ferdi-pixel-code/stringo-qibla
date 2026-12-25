@@ -100,10 +100,12 @@ function tesbih(start){const NS="http://www.w3.org/2000/svg",u="t"+rnd(1e9),CX=1
   const f=now=>{if(id!==beadFrame)return;const k=calm()?1:Math.min(1,(now-t0)/240);beadPos=from+d*(1-(1-k)**3);draw(beadPos);if(k<1)requestAnimationFrame(f);else beadPos=to};
   draw(from);requestAnimationFrame(f)}
  beadPos=null;move(start);return{el:svg,move}}
-function dhikrState(){S.dhikr=S.dhikr||{total:0,p:0,cur:0};if(S.dhikr.d!==day()){S.dhikr.d=day();S.dhikr.today=0}return S.dhikr}
+function dhikrState(){S.dhikr=S.dhikr||{total:0,p:0,cur:0};
+ // Zählungen pro Tag und Art; „x“ ist der Stand von vor der Aufzeichnung
+ if(!S.dhikr.log)S.dhikr.log=S.dhikr.d&&S.dhikr.today?{[S.dhikr.d]:{x:S.dhikr.today}}:{};if(S.dhikr.d!==day()){S.dhikr.d=day();S.dhikr.today=0}return S.dhikr}
 function dhikrView(){const s=dhikrState(),goal=()=>DHIKR[s.p][1],num=h("b",{},""+s.cur),sub_=h("small",{},"von "+goal()),today_=h("p",{class:"rom"}),chain=tesbih(s.cur),ringEl=h("div",{class:"tesbih"});
  const paint=()=>{num.textContent=s.cur;sub_.textContent="von "+goal();today_.textContent="Heute "+s.today+" · Gesamt "+s.total};
- const tap=fromSwitch=>{if(s.cur>=goal())s.cur=0;s.cur++;s.today++;s.total++;const full=s.cur===goal();
+ const tap=fromSwitch=>{if(s.cur>=goal())s.cur=0;s.cur++;s.today++;s.total++;const log=s.log[day()]||(s.log[day()]={});log[s.p]=(log[s.p]||0)+1;const full=s.cur===goal();
   if(full){tone([659,988,1319]);feel("round");burst(ringEl,true)}else{tone([1750]);if(!fromSwitch)feel("bead")}
   paint();chain.move(s.cur);store();clearTimeout(dhikrSave);dhikrSave=setTimeout(()=>{save();checkBadges()},1200)};
  add(ringEl,chain.el,h("button",{class:"dbtn",onclick:()=>tap(),"aria-label":"Zählen"},h("span",{},num,sub_)),hapOverlay(tap));paint();

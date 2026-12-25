@@ -26,7 +26,7 @@ function rankList(){const lv=levelOf(S.life||0),now=rankIndex(lv);
  return h("div",{},h("div",{class:"ranks"},...RANKS.map(([min,name],i)=>h("div",{class:"rank"+(i===now?" now":lv<min?" locked":"")},frameEl(min,"small",i),
    h("div",{},h("b",{},name),h("small",{},"ab Level "+min)),h("em",{},i===now?"Dein Rahmen":lv>=min?icon("check",18):icon("lock",18))))),
   h("p",{class:"rom",style:"margin-top:14px"},"Level-XP: Aufgabe, Routine, Gebet je 10, Einkauf 2, höchstens "+CHECK_CAP+" pro Tag. Lernen hat eigene XP und zählt hier nicht."))}
-let profileTab="frames";
+let profileTab="stats";
 function checkLevel(){const lv=levelOf(S.life||0);if(S.lv==null){S.lv=lv;save();return}
  if(lv<=S.lv)return;const rankUp=rankIndex(lv)>rankIndex(S.lv);S.lv=lv;save();
  const show=()=>celebrate(rankUp?"Neuer Rahmen: "+RANKS[rankIndex(lv)][1]:"Level "+lv);document.querySelector(".party")?setTimeout(show,2000):show()}
@@ -47,9 +47,9 @@ put=x=>{const old=x.id?S.items[x.id]:null;
  return saved};
 const plainProfile=profile;
 profile=body=>{plainProfile(body);const title=body.querySelector("h1"),card=levelCard();title.after(card);
- const tabs=h("div",{class:"switch three"},...[["frames","Rahmen"],["badges","Abzeichen"],["settings","Einstellungen"]].map(([k,t])=>h("button",{class:profileTab===k?"on":"",onclick:()=>{profileTab=k;home()}},t)));card.after(tabs);
+ const tabs=h("div",{class:"switch four"},...[["stats","Statistik"],["frames","Rahmen"],["badges","Abzeichen"],["settings","Einstellungen"]].map(([k,t])=>h("button",{class:profileTab===k?"on":"",onclick:()=>{profileTab=k;home()}},t)));card.after(tabs);
  if(profileTab==="settings")card.remove();
- if(profileTab!=="settings"){while(tabs.nextSibling)tabs.nextSibling.remove();body.append(profileTab==="frames"?rankList():badgeList())}};
+ if(profileTab!=="settings"){while(tabs.nextSibling)tabs.nextSibling.remove();if(profileTab==="stats")card.remove();body.append(profileTab==="stats"?statsView():profileTab==="frames"?rankList():badgeList())}};
 // Level direkt auf der Startseite
 const plainToday=today;
 today=body=>{plainToday(body);const life=S.life||0,lv=levelOf(life),from=xpFor(lv),to=xpFor(lv+1);
