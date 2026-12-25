@@ -34,35 +34,72 @@ const putBefore=put;
 put=x=>{const saved=putBefore(x);if(["task","habit","prayer","fast"].includes(x.kind))checkBadges();return saved};
 
 /* ---- Gebets-Statistik ---- */
-let statMonth=null;
+let statMonth=null,statDay=null;
+// Islamisches Datum (Umm al-Qura) und was es fürs Fasten bedeutet
+function fastKind(d){try{const p=Object.fromEntries(new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",timeZone:"UTC"}).formatToParts(new Date(d+"T12:00Z")).map(x=>[x.type,parseInt(x.value)]));
+  if(p.month===9)return["ramadan","Ramadan, Tag "+p.day];
+  if(p.month===10&&p.day===1)return["eid","Eid al-Fitr, kein Fasten"];
+  if(p.month===12&&p.day>=10&&p.day<=13)return["eid",p.day===10?"Eid al-Adha, kein Fasten":"Tashriq-Tag, kein Fasten"];
+  if(p.month===12&&p.day===9)return["sunnah","Tag von Arafah, empfohlen"];
+  if(p.month===1&&p.day===10)return["sunnah","Ashura, empfohlen"];
+  if(p.day>=13&&p.day<=15)return["sunnah","Weißer Tag, empfohlen"]}catch(e){}
+ return null}
+function nextRamadan(){let d=day();for(let i=0;i<400;i++,d=nextDay(d))if(fastKind(d)?.[0]==="ramadan")return d;return null}
+function dayInfo(d){const k=fastKind(d),fasted=S.items["fa-"+d]?.done,n=five.filter(([p])=>S.items["pr-"+d]?.done?.[p]).length,t=S.city?timesFor(d):null;
+ return h("div",{class:"dayinfo"},h("b",{},new Date(d+"T12:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})),
+  h("span",{},k?k[1]:"Kein besonderer Fastentag"),t?h("span",{},k?.[0]==="eid"?"":"Sahur bis "+t.fajr+" · Iftar "+t.maghrib):h("span",{},"Stell deinen Standort ein, um die Zeiten zu sehen."),
+  d<=day()?h("small",{},n+" von 5 Gebeten"+(fasted?" · gefastet":"")):null)}
 function prayerStats(){if(!statMonth)statMonth=day().slice(0,7);
  const[y,m]=statMonth.split("-").map(Number),len=new Date(y,m,0).getDate(),recs=records("prayer"),first=recs.find(r=>five.some(([k])=>r.done?.[k])),start=first?dayOf(first):day();
  const dates=Array.from({length:len},(_,i)=>statMonth+"-"+String(i+1).padStart(2,"0")),counted=dates.filter(d=>d>=start&&d<=day()),done=d=>S.items["pr-"+d]?.done||{};
  const total=counted.reduce((n,d)=>n+five.filter(([k])=>done(d)[k]).length,0),possible=counted.length*5,pct=possible?Math.round(100*total/possible):0;
- const step=d=>{statMonth=new Date(y,m-1+d,1).toLocaleDateString("sv").slice(0,7);home()},lead=(new Date(y,m-1,1).getDay()+6)%7;
+ const step=d=>{statMonth=new Date(y,m-1+d,1).toLocaleDateString("sv").slice(0,7);statDay=null;home()},lead=(new Date(y,m-1,1).getDay()+6)%7;
  return h("div",{},h("div",{class:"mhead"},h("button",{onclick:()=>step(-1),"aria-label":"Voriger Monat"},"‹"),h("div",{},new Date(y,m-1,1).toLocaleDateString("de-DE",{month:"long",year:"numeric"})),h("button",{onclick:()=>step(1),"aria-label":"Nächster Monat"},"›")),
-  h("div",{class:"hero"},h("small",{},"Geschafft"),h("b",{},pct+" %"),h("small",{},total+" von "+possible+" Gebeten")),
+  h("div",{class:"hero"},h("small",{},"Geschafft"),h("b",{},possible?pct+" %":"–"),h("small",{},total+" von "+possible+" Gebeten")),
   h("div",{class:"cal stat"},...["Mo","Di","Mi","Do","Fr","Sa","So"].map(d=>h("small",{},d)),...Array.from({length:lead},()=>h("span")),
-   ...dates.map((d,i)=>{const n=five.filter(([k])=>done(d)[k]).length,past=d>=start&&d<=day();return h("span",{class:"day"+(n===5?" full":n?" some":past&&d<day()?" miss":"")+(d===day()?" now":""),"aria-label":(i+1)+": "+n+" von 5"},""+(i+1),h("small",{},past?n+"/5":""))})),
+   ...dates.map((d,i)=>{const n=five.filter(([k])=>done(d)[k]).length,past=d>=start&&d<=day(),k=fastKind(d)?.[0],fasted=S.items["fa-"+d]?.done;
+    return h("button",{class:"day"+(n===5?" full":n?" some":past&&d<day()?" miss":"")+(d===day()?" now":"")+(d===statDay?" sel":"")+(k&&k!=="eid"?" d-"+k:"")+(fasted?" fasted":""),"aria-label":(i+1)+": "+n+" von 5 Gebeten"+(k==="ramadan"?", Ramadan":k==="sunnah"?", Fasten empfohlen":""),
+     onclick:()=>{statDay=d;home()}},""+(i+1),h("small",{},past?n+"/5":""))})),
+  h("div",{class:"legend"},h("span",{},h("i",{class:"l-r"}),"Ramadan"),h("span",{},h("i",{class:"l-s"}),"Fasten empfohlen"),h("span",{},h("i",{class:"l-f"}),"Alle 5 Gebete")),
+  dayInfo(statDay||(dates.includes(day())?day():dates[0])),
+  (r=>r?h("p",{class:"rom",style:"margin-top:8px"},r===day()?"Heute ist Ramadan.":"Nächster Ramadan ab etwa "+new Date(r+"T12:00").toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})+" (kann je nach Mondsichtung um einen Tag abweichen)."):null)(nextRamadan())||"",
   h("h3",{},"Je Gebet"),...five.map(([k,name])=>{const n=counted.filter(d=>done(d)[k]).length;return h("div",{class:"pstat"},h("span",{},name),h("div",{class:"bar"},h("i",{style:`width:${counted.length?100*n/counted.length:0}%`})),h("small",{},n+"/"+counted.length))}),
   h("p",{class:"rom",style:"margin-top:12px"},"Gezählt wird ab deinem ersten abgehakten Gebet."))}
 
 /* ---- Dhikr ---- */
 const DHIKR=[["SubhanAllah",33],["Alhamdulillah",33],["Allahu akbar",34],["La ilaha illallah",100],["Astaghfirullah",100]];
-let dhikrSave=null;
+let dhikrSave=null,beadPos=null,beadFrame=0;
+// Gebetskette in 3D: 33 Perlen und die große Imam-Perle auf einem gekippten Kreis. Jeder Tipp zieht eine Perle weiter.
+function tesbih(start){const NS="http://www.w3.org/2000/svg",SLOTS=34,STEP=2*Math.PI/SLOTS,uid_="t"+rnd(1e9);
+ const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 340 325");svg.setAttribute("aria-hidden","true");
+ const ball=(id,a,b,c)=>`<radialGradient id="${uid_+id}" cx=".34" cy=".3" r=".75"><stop stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+ svg.innerHTML=`<defs>${ball("w","#ffe3b8","#b7712e","#3a1c06")}${ball("g","#d6fff0","#2fc990","#064a33")}${ball("i","#fff6cf","#e0a92a","#5a3a00")}</defs><ellipse cx="170" cy="140" rx="140" ry="102" fill="none" stroke="#6b5434" stroke-width="2.5"/><g></g>`;
+ const layer=svg.lastChild;
+ const beads=Array.from({length:SLOTS},(_,i)=>{const g=document.createElementNS(NS,"g"),imam=i===33;
+  g.innerHTML=imam?`<path d="M-3 14l-9 44M0 14v48M3 14l9 44M-1.500 14l-4 48M1.500 14l4 48" stroke="#d9a62e" stroke-width="1.800" stroke-linecap="round" fill="none"/><rect x="-5" y="9" width="10" height="12" rx="4" fill="url(#${uid_}i)"/><circle r="15" fill="url(#${uid_}i)"/>`
+   :`<ellipse cx="3" cy="13" rx="10" ry="4" fill="#000" opacity=".35"/><circle r="12" fill="url(#${uid_}w)"/>`;return{g,i,imam,ball:g.lastChild}});
+ function draw(pos){beads.map(b=>{const a=Math.PI/2+(b.i+.5-pos)*STEP,depth=Math.sin(a);return{b,depth,x:170+140*Math.cos(a),y:140+102*depth}}).sort((p,q)=>p.depth-q.depth)
+   .forEach(({b,depth,x,y})=>{b.g.setAttribute("transform",`translate(${x} ${y}) scale(${1+depth*.22})`);b.g.style.opacity=.72+.28*(depth+1)/2;layer.append(b.g)})}
+ const slot=n=>n<1?0:(n-1)%33+1;
+ function move(n){const from=beadPos??slot(n),d=((slot(n)-from)%SLOTS+SLOTS*1.5)%SLOTS-SLOTS/2,to=from+d,t0=performance.now(),id=++beadFrame;
+  // gezählte Perlen leuchten grün
+  beads.forEach(b=>{if(!b.imam)b.ball.setAttribute("fill",`url(#${uid_}${b.i<slot(n)?"g":"w"})`)});
+  const f=now=>{if(id!==beadFrame)return;const k=calm()?1:Math.min(1,(now-t0)/260);beadPos=from+d*(1-(1-k)**3);draw(beadPos);if(k<1)requestAnimationFrame(f);else beadPos=(to%SLOTS+SLOTS)%SLOTS};
+  draw(from);requestAnimationFrame(f)}
+ beadPos=null;move(start);return{el:svg,move}}
 function dhikrState(){S.dhikr=S.dhikr||{total:0,p:0,cur:0};if(S.dhikr.d!==day()){S.dhikr.d=day();S.dhikr.today=0}return S.dhikr}
-function dhikrView(){const s=dhikrState(),goal=()=>DHIKR[s.p][1],num=h("b",{},""+s.cur),sub_=h("small",{},"von "+goal()),today_=h("p",{class:"rom"}),ringEl=h("div",{class:"dring"});
- const paint=()=>{num.textContent=s.cur;sub_.textContent="von "+goal();ringEl.style.setProperty("--p",Math.min(100,100*s.cur/goal())+"%");today_.textContent="Heute "+s.today+" · Gesamt "+s.total};
+function dhikrView(){const s=dhikrState(),goal=()=>DHIKR[s.p][1],num=h("b",{},""+s.cur),sub_=h("small",{},"von "+goal()),today_=h("p",{class:"rom"}),chain=tesbih(s.cur),ringEl=h("div",{class:"tesbih"});
+ const paint=()=>{num.textContent=s.cur;sub_.textContent="von "+goal();today_.textContent="Heute "+s.today+" · Gesamt "+s.total};
  const tap=fromSwitch=>{if(s.cur>=goal())s.cur=0;s.cur++;s.today++;s.total++;const full=s.cur===goal();
   if(full){tone([659,988]);if(S.vib)try{navigator.vibrate?.([80,60,80])}catch(e){}burst(ringEl,true)}else if(!fromSwitch&&S.vib)try{navigator.vibrate?.(15)}catch(e){}
-  paint();ringEl.classList.remove("tap");void ringEl.offsetWidth;ringEl.classList.add("tap");store();clearTimeout(dhikrSave);dhikrSave=setTimeout(()=>{save();checkBadges()},1200)};
- add(ringEl,h("button",{class:"dbtn",onclick:()=>tap(),"aria-label":"Zählen"},num,sub_),hapOverlay(tap));paint();
+  paint();chain.move(s.cur);store();clearTimeout(dhikrSave);dhikrSave=setTimeout(()=>{save();checkBadges()},1200)};
+ add(ringEl,chain.el,h("button",{class:"dbtn",onclick:()=>tap(),"aria-label":"Zählen"},h("span",{},num,sub_)),hapOverlay(tap));paint();
  return h("div",{class:"dhikr"},h("div",{class:"chips"},...DHIKR.map(([name],i)=>h("button",{class:"chip"+(s.p===i?" on":""),onclick:()=>{s.p=i;s.cur=0;store();home()}},name))),
-  h("h2",{},DHIKR[s.p][0]),ringEl,today_,h("button",{class:"chip",onclick:()=>{s.cur=0;store();paint()}},"Zähler auf 0"))}
+  h("h2",{},DHIKR[s.p][0]),ringEl,today_,h("button",{class:"chip",onclick:()=>{s.cur=0;store();paint();chain.move(0)}},"Zähler auf 0"))}
 
 /* ---- Gebetsseite mit drei Reitern ---- */
 const plainNamaz=namaz;
-namaz=body=>{const tabs=()=>h("div",{class:"switch three"},...[["today","Heute"],["stats","Statistik"],["dhikr","Dhikr"]].map(([k,t])=>h("button",{class:prayView===k?"on":"",onclick:()=>{prayView=k;home()}},t)));
+namaz=body=>{const tabs=()=>h("div",{class:"switch three"},...[["today","Heute"],["stats","Kalender"],["dhikr","Dhikr"]].map(([k,t])=>h("button",{class:prayView===k?"on":"",onclick:()=>{prayView=k;home()}},t)));
  if(prayView==="today"){plainNamaz(body);body.querySelector(".head")?.after(tabs());return}
  add(body,h("div",{class:"head"},h("h1",{},"Gebet")),tabs(),prayView==="stats"?prayerStats():dhikrView())};
 
