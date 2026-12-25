@@ -30,10 +30,15 @@ async function connect(){try{if(!window.claude?.use)return;const user=await clau
 
 /* ---- Vibration, Ton, Sprache ---- */
 let ac;
-function buzz(good){if(!S.vib)return;let ok=false;try{ok=navigator.vibrate?.(good?[40,40,60]:200)}catch(e){}
- if(!ok&&good){try{$("#hapl").click()}catch(e){}}}
+// Muster: [an, Pause, an, …] in Millisekunden
+const FEEL={tab:[8],bead:[14],done:[25,45,55],habit:[20,40,20,40,45],shop:[18,50,18],prayer:[55,90,55,90,120],round:[60,50,60,50,160],qibla:[90,60,140],right:[30,40,50],wrong:[110,70,110],party:[40,40,40,40,40,60,180]};
+let feelTimers=[];
+function feel(kind){if(!S.vib)return;const p=FEEL[kind]||FEEL.done;let ok=false;try{ok=navigator.vibrate?.(p)}catch(e){}
+ if(ok)return;
+ // iPhone: nur ein Ticken pro Signal, der Rhythmus entsteht durch mehrere (je nach iOS-Version)
+ feelTimers.forEach(clearTimeout);let at=0;feelTimers=p.flatMap((ms,i)=>{const start=at;at+=ms;return i%2?[]:[setTimeout(()=>{try{$("#hapl").click()}catch(e){}},start)]})}
 function tone(freqs){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();freqs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch(e){}}
-const yes=()=>{buzz(true);tone([660,880,1320])}, nope=()=>{buzz(false);tone([220,160])};
+const yes=()=>{feel("right");tone([660,880,1320])}, nope=()=>{feel("wrong");tone([220,160])};
 function say(text,lang){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---- Kurse ---- */
@@ -119,14 +124,14 @@ function path(body,c){const id=S.course,lang=!!LANG[id],done=S.done[id]||0;
 function courses(body){const card=id=>{const c=course(id),total=c.units.length*PER;return h("button",{class:"opt"+(S.course===id?" sel":""),onclick:()=>{S.course=id;save();go("learn")}},flag(id,54),h("div",{},c.n),h("small",{},`${Math.min(S.done[id]||0,total)}/${total} Lektionen`))};
  body.append(h("h2",{},"Was willst du lernen?"),h("h3",{},"Islam"),h("button",{class:"opt islamcard",onclick:()=>go("islam")},icon("moon",36),h("div",{},"Islam lernen"),h("small",{},islamDone()+"/"+ISLAM_ALL.length+" Lektionen")),h("h3",{},"Sprachen"),h("div",{class:"courses"},...Object.keys(LANG).map(card)),h("h3",{},"Mehr"),h("div",{class:"courses"},card("math"),card("chess")))}
 function profile(body){const total=Object.values(S.done).reduce((a,b)=>a+b,0);
- const toggle=(k,t)=>h("button",{class:"opt"+(S[k]?" sel":""),onclick:()=>{S[k]=!S[k];save();home()}},t+": "+(S[k]?"An":"Aus"));
+ const toggle=(k,t,d)=>h("button",{class:"setrow",role:"switch","aria-checked":String(!!S[k]),onclick:()=>{S[k]=!S[k];save();home()}},h("span",{},t,d?h("small",{},d):null),h("span",{class:"toggle"+(S[k]?" on":"")},h("i")));
  const name=h("input",{id:"myname",maxlength:"30",placeholder:"Wie heißt du?","aria-label":"Dein Name",onchange:()=>{S.name=name.value.trim();save()}});name.value=S.name;
  const group=(title,...nodes)=>[h("h3",{},title),h("div",{class:"group"},...nodes)];
  body.append(h("h1",{style:"margin-bottom:14px"},"Profil"),
   ...group("Du",h("div",{class:"quickadd"},name),h("div",{class:"stats"},...[["flame",liveStreak(),"Tage-Serie"],["xp",S.xp,"Lern-XP"],["book",total,"Lektionen"]].map(([i,v,t])=>h("div",{},icon(i,28),""+v,h("small",{},t))))),
   ...group("Tagesziel beim Lernen",h("div",{class:"chips"},...[10,30,50,100].map(g=>h("button",{class:"opt"+(S.goal===g?" sel":""),onclick:()=>{S.goal=g;save();home()}},g+" XP")))),
-  ...group("Ton und Vibration",h("div",{class:"list"},toggle("vib","Vibration"),toggle("sound","Töne"),h("div",{class:"wrap"},h("button",{class:"opt",onclick:yes},"Vibration testen"),hapOverlay(yes)))),
-  ...group("Fasten",h("div",{class:"list"},h("button",{class:"opt"+(S.ramadan?" sel":""),onclick:()=>{S.ramadan=!S.ramadan;save();home()}},"Ramadan-Modus: "+(S.ramadan?"Immer an":"Automatisch im Ramadan")))),
+  ...group("Ton und Vibration",h("div",{class:"setlist"},toggle("vib","Vibration"),toggle("sound","Töne"),h("div",{class:"wrap"},h("button",{class:"setrow",onclick:()=>{feel("party");tone([523,659,784,1047])}},h("span",{},"Ausprobieren")),hapOverlay(()=>feel("party"))))),
+  ...group("Fasten",h("div",{class:"setlist"},toggle("ramadan","Ramadan-Modus immer an","Sonst erscheint er automatisch im Ramadan"))),
   ...group("Darstellung",h("div",{class:"list"},h("button",{class:"opt",onclick:()=>{go("today");editHome()}},"Startseite anpassen")),
    h("details",{class:"more"},h("summary",{},"Leiste unten höher setzen"),h("div",{class:"chips"},...[[0,"Normal"],[20,"Etwas"],[40,"Mehr"],[60,"Viel"]].map(([v,t])=>h("button",{class:"chip"+((S.lift||0)===v?" on":""),onclick:()=>{S.lift=v;save();applyLift();home()}},t))))),
   ...group("Sicherung",backupBox()),

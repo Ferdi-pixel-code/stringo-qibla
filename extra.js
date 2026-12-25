@@ -104,7 +104,7 @@ function dhikrState(){S.dhikr=S.dhikr||{total:0,p:0,cur:0};if(S.dhikr.d!==day())
 function dhikrView(){const s=dhikrState(),goal=()=>DHIKR[s.p][1],num=h("b",{},""+s.cur),sub_=h("small",{},"von "+goal()),today_=h("p",{class:"rom"}),chain=tesbih(s.cur),ringEl=h("div",{class:"tesbih"});
  const paint=()=>{num.textContent=s.cur;sub_.textContent="von "+goal();today_.textContent="Heute "+s.today+" · Gesamt "+s.total};
  const tap=fromSwitch=>{if(s.cur>=goal())s.cur=0;s.cur++;s.today++;s.total++;const full=s.cur===goal();
-  if(full){tone([659,988]);if(S.vib)try{navigator.vibrate?.([80,60,80])}catch(e){}burst(ringEl,true)}else if(!fromSwitch&&S.vib)try{navigator.vibrate?.(15)}catch(e){}
+  if(full){tone([659,988,1319]);feel("round");burst(ringEl,true)}else{tone([1750]);if(!fromSwitch)feel("bead")}
   paint();chain.move(s.cur);store();clearTimeout(dhikrSave);dhikrSave=setTimeout(()=>{save();checkBadges()},1200)};
  add(ringEl,chain.el,h("button",{class:"dbtn",onclick:()=>tap(),"aria-label":"Zählen"},h("span",{},num,sub_)),hapOverlay(tap));paint();
  return h("div",{class:"dhikr"},h("div",{class:"chips"},...DHIKR.map(([name],i)=>h("button",{class:"chip"+(s.p===i?" on":""),onclick:()=>{s.p=i;s.cur=0;store();home()}},name))),

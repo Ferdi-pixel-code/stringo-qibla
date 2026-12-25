@@ -33,7 +33,7 @@ function onScroll(){move();const w=pager.clientWidth;if(!w)return;
  else if(TABS[at]&&TABS[at][0]!==tab){const left=tab;tab=TABS[at][0];shown=tab;mark(at);arrive(tab);tick_();
   // verlassene Unterseite zurücksetzen
   clearTimeout(settle);settle=setTimeout(()=>{if(sub[left]&&tab!==left){sub[left]=null;renderPage(left);move()}},350)}}
-const tick_=()=>{if(S.vib)try{navigator.vibrate?.(8)}catch(e){}};
+const tick_=()=>feel("tab");
 function go(t){if(t==="cal"){list="cal";t="lists"}const id=t==="me"?"today":t==="courses"||t==="vocab"||t==="islam"?"learn":t;
  if(id in sub)sub[id]=t==="me"||t==="courses"||t==="vocab"||t==="islam"?t:null;
  const same=shell&&app.contains(pager),from=idx(tab);tab=id;

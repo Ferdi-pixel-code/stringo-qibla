@@ -72,7 +72,8 @@ function allDone(){const t=day(),habits=items("habit"),tasks=items("task").filte
 const taskRow=t=>row(t.name,t.date?until(daysTo(t.date))+" · "+nice(t.date)+(t.time?" "+t.time:""):null,()=>openForm("task",t),tick(t.done,t.name,()=>put({...t,done:!t.done})));
 const eventRow=(e,d=nextDate(e))=>row(e.name,[until(daysTo(d)),nice(d)+(endOf(e)>e.date?" bis "+nice(endOf(e)):""),span_(e),e.place].filter(Boolean).join(" · "),()=>openForm("event",e),h("i",{class:"dot",style:"background:"+TYPES[e.type||"Termin"]}));
 function habitStreak(x){let n=0;for(let o=x.days?.[day()]?0:-1;x.days?.[day(o)];o--)n++;return n}
-const habitRow=x=>row(x.name,habitStreak(x)+(habitStreak(x)===1?" Tag":" Tage")+" in Folge",()=>openForm("habit",x),tick(x.days?.[day()],x.name,()=>{const days={...x.days};days[day()]?delete days[day()]:days[day()]=1;put({...x,days})}),icon("flame"));
+const habitRow=x=>habitClass(row(x.name,habitStreak(x)+(habitStreak(x)===1?" Tag":" Tage")+" in Folge",()=>openForm("habit",x),tick(x.days?.[day()],x.name,()=>{const days={...x.days};days[day()]?delete days[day()]:days[day()]=1;put({...x,days})}),icon("flame")));
+const habitClass=r=>(r.classList.add("habit"),r);
 const addBtn=(label,fn)=>h("button",{class:"btn",style:"margin:12px 0",onclick:fn},"+ "+label);
 
 /* ---- Heute ---- */
