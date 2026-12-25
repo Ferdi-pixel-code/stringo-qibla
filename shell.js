@@ -25,14 +25,13 @@ function home(){L=null;const fresh=!shell||!app.contains(pager);if(fresh)buildSh
  for(const e of[app,document.documentElement,document.body,...app.querySelectorAll(".page,.scroll")])if(e.scrollLeft)e.scrollLeft=0;
  mark(at);if(shown!==tab)arrive(tab);shown=tab}
 function mark(at){navBtns.forEach((b,n)=>{b.classList.toggle("on",n===at);b.setAttribute("aria-current",n===at?"page":"false")});move()}
-// Markierung und Seiten folgen dem Finger
-function move(){const w=pager.clientWidth||1,pos=pager.scrollLeft/w;pill.style.transform=`translateX(${pos*100}%)`;
- [...pager.children].forEach((p,n)=>{let d=Math.min(1,Math.abs(n-pos));if(d<.02)d=0;p.style.opacity=d?1-d*.6:""})}
+// Markierung unten folgt dem Finger
+function move(){const w=pager.clientWidth||1,pos=pager.scrollLeft/w;pill.style.transform=`translateX(${pos*100}%)`;}
 function arrive(id){const s=$("#p-"+id+" .scroll");if(!s)return;s.classList.remove("enter");void s.offsetWidth;s.classList.add("enter");setTimeout(()=>s.classList.remove("enter"),900)}
 function onScroll(){move();const w=pager.clientWidth;if(!w)return;
  const at=Math.round(pager.scrollLeft/w);
  if(target!=null){if(Math.abs(pager.scrollLeft-target*w)<2)target=null}
- else if(TABS[at]&&TABS[at][0]!==tab){const left=tab;tab=TABS[at][0];shown=tab;mark(at);arrive(tab);tick_();
+ else if(TABS[at]&&TABS[at][0]!==tab){const left=tab;tab=TABS[at][0];shown=tab;mark(at);tick_();
   // verlassene Unterseite zurücksetzen
   clearTimeout(settle);settle=setTimeout(()=>{if(sub[left]&&tab!==left){sub[left]=null;renderPage(left);move()}},350)}}
 const tick_=()=>feel("tab");
