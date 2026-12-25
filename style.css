@@ -266,5 +266,6 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc)!import
 @keyframes splashmoon{from{opacity:0;transform:scale(.4) rotate(-50deg)}}@keyframes splashdraw{to{stroke-dashoffset:0}}@keyframes splashfade{to{opacity:1}}
 @keyframes splashname{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes splashout{to{opacity:0;transform:scale(1.08);visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash{animation-delay:.5s}#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+.scroll{overflow-x:hidden}.page,.row,.tickwrap,.hap{overflow-x:clip}
 /* eigene Seite */
 .web #app{top:env(safe-area-inset-top)}.web .nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}.web .hello .btn{margin-top:14px}

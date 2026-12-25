@@ -25,7 +25,7 @@ function home(){L=null;const fresh=!shell||!app.contains(pager);if(fresh)buildSh
 function mark(at){navBtns.forEach((b,n)=>{b.classList.toggle("on",n===at);b.setAttribute("aria-current",n===at?"page":"false")});move()}
 // Markierung und Seiten folgen dem Finger
 function move(){const w=pager.clientWidth||1,pos=pager.scrollLeft/w;pill.style.transform=`translateX(${pos*100}%)`;
- [...pager.children].forEach((p,n)=>{const d=Math.min(1,Math.abs(n-pos));p.style.opacity=1-d*.6;p.style.transform=`scale(${1-d*.06})`})}
+ [...pager.children].forEach((p,n)=>{let d=Math.min(1,Math.abs(n-pos));if(d<.02)d=0;p.style.opacity=d?1-d*.6:"";p.style.transform=d?`scale(${1-d*.06})`:""})}
 function arrive(id){const s=$("#p-"+id+" .scroll");if(!s)return;s.classList.remove("enter");void s.offsetWidth;s.classList.add("enter");setTimeout(()=>s.classList.remove("enter"),900)}
 function onScroll(){move();const w=pager.clientWidth;if(!w)return;
  const at=Math.round(pager.scrollLeft/w);
@@ -47,3 +47,15 @@ addEventListener("resize",()=>{if(shell&&app.contains(pager)){pager.scrollLeft=i
 /* Zahlen zählen beim Ankommen hoch, Ring füllt sich */
 function ring(done,total){const p=total?done/total:0,d=h("div",{class:"ring"});
  d.innerHTML=`<svg viewBox="0 0 44 44" width="56" height="56" aria-hidden="true"><circle cx="22" cy="22" r="18"/><circle class="fill" cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="100" style="--to:${100-p*100}"/></svg>`;return d}
+
+// Nach Seitenwechsel oder Abhaken darf nichts ein paar Pixel seitlich versetzt bleiben (iPhone)
+let finger=false,aligning=0;
+function align(){if(finger||!pager?.isConnected)return;const x=idx(tab)*pager.clientWidth,off=pager.scrollLeft-x;
+ // weit daneben heißt: die Seite wird gerade gewechselt
+ if(off&&Math.abs(off)<pager.clientWidth*.2){pager.scrollLeft=x;target=null;move()}
+ for(const e of[document.documentElement,document.body,app,...app.querySelectorAll(".page,.scroll,.tickwrap,.hap,.row,.list")])if(e.scrollLeft)e.scrollLeft=0}
+const alignSoon=(ms=180)=>{clearTimeout(aligning);aligning=setTimeout(align,ms)};
+addEventListener("touchstart",()=>{finger=true;clearTimeout(aligning)},{passive:true,capture:true});
+for(const t of["touchend","touchcancel"])addEventListener(t,()=>{finger=false;alignSoon(350)},{passive:true,capture:true});
+addEventListener("scroll",()=>alignSoon(),{passive:true,capture:true});
+for(const t of["change","click"])addEventListener(t,()=>{alignSoon(60);setTimeout(align,700)},{capture:true});
