@@ -117,14 +117,20 @@ function path(body,c){const id=S.course,lang=!!LANG[id],done=S.done[id]||0;
   if(first>done){let sure=false;body.append(h("button",{class:"chip skip",onclick:e=>{if(!sure){sure=true;e.currentTarget.textContent="Sicher? Alles davor gilt als geschafft";return}S.done[id]=first;save();backfill();home()}},"Ich kann das schon: ab "+level+" starten"))}
   idx_.forEach(u=>body.append(unitBox(c.units[u],u)))}}
 function courses(body){const card=id=>{const c=course(id),total=c.units.length*PER;return h("button",{class:"opt"+(S.course===id?" sel":""),onclick:()=>{S.course=id;save();go("learn")}},flag(id,54),h("div",{},c.n),h("small",{},`${Math.min(S.done[id]||0,total)}/${total} Lektionen`))};
- body.append(h("h2",{},"Was willst du lernen?"),h("h3",{},"Sprachen"),h("div",{class:"courses"},...Object.keys(LANG).map(card)),h("h3",{},"Mehr"),h("div",{class:"courses"},card("math"),card("chess")))}
+ body.append(h("h2",{},"Was willst du lernen?"),h("h3",{},"Islam"),h("button",{class:"opt islamcard",onclick:()=>go("islam")},icon("moon",36),h("div",{},"Islam lernen"),h("small",{},islamDone()+"/"+ISLAM_ALL.length+" Lektionen")),h("h3",{},"Sprachen"),h("div",{class:"courses"},...Object.keys(LANG).map(card)),h("h3",{},"Mehr"),h("div",{class:"courses"},card("math"),card("chess")))}
 function profile(body){const total=Object.values(S.done).reduce((a,b)=>a+b,0);
  const toggle=(k,t)=>h("button",{class:"opt"+(S[k]?" sel":""),onclick:()=>{S[k]=!S[k];save();home()}},t+": "+(S[k]?"An":"Aus"));
  const name=h("input",{id:"myname",maxlength:"30",placeholder:"Wie heißt du?","aria-label":"Dein Name",onchange:()=>{S.name=name.value.trim();save()}});name.value=S.name;
- body.append(h("h1",{style:"margin-bottom:14px"},"Profil"),h("div",{class:"quickadd"},name),h("div",{class:"stats"},...[["flame",liveStreak(),"Tage-Serie"],["xp",S.xp,"Lern-XP"],["book",total,"Lektionen"]].map(([i,v,t])=>h("div",{},icon(i,28),""+v,h("small",{},t)))),
- h("h3",{},"Tagesziel"),h("div",{class:"chips"},...[10,30,50,100].map(g=>h("button",{class:"opt"+(S.goal===g?" sel":""),onclick:()=>{S.goal=g;save();home()}},g+" XP"))),
- h("h3",{},"Einstellungen"),h("div",{class:"list"},toggle("vib","Vibration"),toggle("sound","Töne"),h("button",{class:"opt"+(S.ramadan?" sel":""),onclick:()=>{S.ramadan=!S.ramadan;save();home()}},"Ramadan-Modus: "+(S.ramadan?"Immer an":"Automatisch im Ramadan")),h("div",{class:"wrap"},h("button",{class:"opt",onclick:yes},"Vibration testen"),hapOverlay(yes))),
- h("details",{class:"more"},h("summary",{},"Leiste unten höher setzen"),h("div",{class:"chips"},...[[0,"Normal"],[20,"Etwas"],[40,"Mehr"],[60,"Viel"]].map(([v,t])=>h("button",{class:"chip"+((S.lift||0)===v?" on":""),onclick:()=>{S.lift=v;save();applyLift();home()}},t)))),h("h3",{},"Sicherung"),backupBox(),h("h3",{},"Spielstand: "+cloud),...(WEB?[]:[h("claude-share",{})]))}
+ const group=(title,...nodes)=>[h("h3",{},title),h("div",{class:"group"},...nodes)];
+ body.append(h("h1",{style:"margin-bottom:14px"},"Profil"),
+  ...group("Du",h("div",{class:"quickadd"},name),h("div",{class:"stats"},...[["flame",liveStreak(),"Tage-Serie"],["xp",S.xp,"Lern-XP"],["book",total,"Lektionen"]].map(([i,v,t])=>h("div",{},icon(i,28),""+v,h("small",{},t))))),
+  ...group("Tagesziel beim Lernen",h("div",{class:"chips"},...[10,30,50,100].map(g=>h("button",{class:"opt"+(S.goal===g?" sel":""),onclick:()=>{S.goal=g;save();home()}},g+" XP")))),
+  ...group("Ton und Vibration",h("div",{class:"list"},toggle("vib","Vibration"),toggle("sound","Töne"),h("div",{class:"wrap"},h("button",{class:"opt",onclick:yes},"Vibration testen"),hapOverlay(yes)))),
+  ...group("Fasten",h("div",{class:"list"},h("button",{class:"opt"+(S.ramadan?" sel":""),onclick:()=>{S.ramadan=!S.ramadan;save();home()}},"Ramadan-Modus: "+(S.ramadan?"Immer an":"Automatisch im Ramadan")))),
+  ...group("Darstellung",h("div",{class:"list"},h("button",{class:"opt",onclick:()=>{go("today");editHome()}},"Startseite anpassen")),
+   h("details",{class:"more"},h("summary",{},"Leiste unten höher setzen"),h("div",{class:"chips"},...[[0,"Normal"],[20,"Etwas"],[40,"Mehr"],[60,"Viel"]].map(([v,t])=>h("button",{class:"chip"+((S.lift||0)===v?" on":""),onclick:()=>{S.lift=v;save();applyLift();home()}},t))))),
+  ...group("Sicherung",backupBox()),
+  h("p",{class:"rom"},"Spielstand: "+cloud),...(WEB?[]:[h("claude-share",{})]))}
 // Einträge als Datei sichern und wieder einlesen (auch zum Umziehen in die Offline-Version)
 function backupData(){const units={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("fuxi-unit-"))units[k]=localStorage.getItem(k)}return JSON.stringify({app:"stringo",state:S,units})}
 function restoreData(text){const d=JSON.parse(text);if(d?.app!=="stringo"||!d.state)throw 0;const o=d.state;merge(o);

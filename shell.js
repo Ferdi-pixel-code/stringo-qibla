@@ -12,7 +12,7 @@ function buildShell(){
  pager.addEventListener("touchstart",()=>target=null,{passive:true});
  app.replaceChildren(...shell)}
 function renderPage(id){const page=$("#p-"+id),old=page.querySelector(".scroll"),keep=old?.scrollTop||0;
- const view=id==="today"?(sub.today?profile:today):id==="learn"?(sub.learn==="vocab"?vocabView:sub.learn||!S.course?courses:b=>path(b,course(S.course))):{pray:namaz,lists}[id];
+ const view=id==="today"?(sub.today?profile:today):id==="learn"?(sub.learn==="vocab"?vocabView:sub.learn==="islam"?islamView:sub.learn||!S.course?courses:b=>path(b,course(S.course))):{pray:namaz,lists}[id];
  const body=h("div",{class:"scroll"});const focused=page.contains(document.activeElement)?document.activeElement.id:null;
  page.replaceChildren();
  if(id==="learn"&&S.course&&!sub.learn)page.append(h("div",{class:"top"},h("button",{onclick:()=>go("courses"),"aria-label":"Kurs wechseln"},flag(S.course,28)),h("span",{},icon("flame",18),""+liveStreak()),h("span",{},icon("xp",18),S.xp+" XP"),h("span",{},icon("target",18),Math.min(todayXp(),S.goal)+"/"+S.goal)));
@@ -34,8 +34,8 @@ function onScroll(){move();const w=pager.clientWidth;if(!w)return;
   // verlassene Unterseite zurücksetzen
   clearTimeout(settle);settle=setTimeout(()=>{if(sub[left]&&tab!==left){sub[left]=null;renderPage(left);move()}},350)}}
 const tick_=()=>{if(S.vib)try{navigator.vibrate?.(8)}catch(e){}};
-function go(t){if(t==="cal"){list="cal";t="lists"}const id=t==="me"?"today":t==="courses"||t==="vocab"?"learn":t;
- if(id in sub)sub[id]=t==="me"||t==="courses"||t==="vocab"?t:null;
+function go(t){if(t==="cal"){list="cal";t="lists"}const id=t==="me"?"today":t==="courses"||t==="vocab"||t==="islam"?"learn":t;
+ if(id in sub)sub[id]=t==="me"||t==="courses"||t==="vocab"||t==="islam"?t:null;
  const same=shell&&app.contains(pager),from=idx(tab);tab=id;
  if(!same){home();return}
  renderPage(id);const at=idx(id);

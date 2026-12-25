@@ -113,7 +113,7 @@ function dhikrView(){const s=dhikrState(),goal=()=>DHIKR[s.p][1],num=h("b",{},""
 /* ---- Gebetsseite mit drei Reitern ---- */
 const plainNamaz=namaz;
 namaz=body=>{const tabs=()=>h("div",{class:"switch three"},...[["today","Heute"],["stats","Kalender"],["dhikr","Dhikr"]].map(([k,t])=>h("button",{class:prayView===k?"on":"",onclick:()=>{prayView=k;home()}},t)));
- if(prayView==="today"){plainNamaz(body);body.querySelector(".head")?.after(tabs());return}
+ if(prayView==="today"){plainNamaz(body);const head=body.querySelector(".head");if(head)body.prepend(head,tabs());return}
  add(body,h("div",{class:"head"},h("h1",{},"Gebet")),tabs(),prayView==="stats"?prayerStats():dhikrView())};
 
 /* ---- Ramadan ---- */

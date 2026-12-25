@@ -117,7 +117,7 @@ function calendar(body){if(!month)month=day().slice(0,7);
 
 /* ---- Listen ---- */
 let list="cal",shopText="";
-const LISTS=[["cal","calendar","Kalender"],["task","bell","Aufgaben"],["shop","cart","Einkauf"],["note","note","Notizen"],["habit","flame","Routinen"],["money","euro","Geld"],["timer","clock","Timer"]];
+const LISTS=[["cal","calendar","Kalender"],["task","bell","Aufgaben"],["habit","flame","Routinen"],["timer","clock","Timer"],["shop","cart","Einkauf"],["note","note","Notizen"],["money","euro","Geld"]];
 function lists(body){
  add(body,h("h1",{style:"margin-bottom:12px"},"Planer"),h("div",{class:"seg"},...LISTS.map(([id,ic,t])=>h("button",{class:list===id?"on":"",onclick:()=>{list=id;home()}},icon(ic,18),t))));
  if(list==="cal"){calendar(body);return}

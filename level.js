@@ -48,6 +48,7 @@ put=x=>{const old=x.id?S.items[x.id]:null;
 const plainProfile=profile;
 profile=body=>{plainProfile(body);const title=body.querySelector("h1"),card=levelCard();title.after(card);
  const tabs=h("div",{class:"switch three"},...[["frames","Rahmen"],["badges","Abzeichen"],["settings","Einstellungen"]].map(([k,t])=>h("button",{class:profileTab===k?"on":"",onclick:()=>{profileTab=k;home()}},t)));card.after(tabs);
+ if(profileTab==="settings")card.remove();
  if(profileTab!=="settings"){while(tabs.nextSibling)tabs.nextSibling.remove();body.append(profileTab==="frames"?rankList():badgeList())}};
 // Level direkt auf der Startseite
 const plainToday=today;
