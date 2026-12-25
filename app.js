@@ -131,8 +131,10 @@ function restoreData(text){const d=JSON.parse(text);if(d?.app!=="stringo"||!d.st
  for(const x of Object.values(o.items||{}))if(x?.id&&(!S.items[x.id]||x.at>S.items[x.id].at)){S.items[x.id]=x;push(x)}
  for(const[k,v]of Object.entries(d.units||{}))if(k.startsWith("fuxi-unit-"))try{localStorage.setItem(k,v)}catch(e){}
  save();return Object.values(o.items||{}).filter(x=>!x.del).length}
+async function saveBackup(){if(!downloads){toast("Speichern geht in dieser Ansicht nicht");return}
+ try{await downloads.save({filename:"stringo-sicherung.json",data:backupData()});S.backupAt=Date.now();save();home()}catch(e){if(e.code!=="declined")toast("Speichern hat nicht geklappt")}}
 function backupBox(){const file=h("input",{type:"file",accept:".json,application/json",style:"display:none",onchange:async()=>{try{const n=restoreData(await file.files[0].text());home();toast(n+" Einträge übernommen")}catch(e){toast("Das ist keine Stringo-Sicherung")}}});
- return h("div",{class:"list"},h("button",{class:"opt",onclick:async()=>{if(!downloads){toast("Speichern geht in dieser Ansicht nicht");return}try{await downloads.save({filename:"stringo-sicherung.json",data:backupData()})}catch(e){if(e.code!=="declined")toast("Speichern hat nicht geklappt")}}},"Einträge als Datei speichern"),
+ return h("div",{class:"list"},h("p",{class:"rom"},S.backupAt?"Letzte Sicherung: "+new Date(S.backupAt).toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"}):"Noch nie gesichert"),h("button",{class:"opt",onclick:saveBackup},"Einträge als Datei speichern"),
   h("button",{class:"opt",onclick:()=>file.click()},"Sicherung einlesen"),file)}
 function toast(t){const e=h("div",{class:"toast",role:"status"},t);document.body.append(e);setTimeout(()=>e.remove(),1800)}
 

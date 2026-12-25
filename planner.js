@@ -80,6 +80,7 @@ function progress(t){const habits=items("habit"),tasks=items("task").filter(x=>x
  const total=habits.length+tasks.length,done=habits.filter(x=>x.days?.[t]).length+tasks.filter(x=>x.done).length;
  if(!total)return null;
  return h("div",{class:"progress"},ring(done,total),h("div",{},h("b",{},done===total?"Alles geschafft":done+" von "+total+" erledigt"),h("small",{},done===total?"Starker Tag.":"Dein Tag bisher")))}
+const sec=(id,...nodes)=>nodes.filter(Boolean).map(n=>(n.dataset.s=id,n));
 function today(body){const t=day(),hour=new Date().getHours();
  const events=items("event"),exam=events.filter(e=>e.type==="Klausur"&&e.date>=t).sort(byTime)[0];
  const todays=events.filter(e=>onDay(e,t)).sort(byTime),soon=events.filter(e=>{const n=daysTo(nextDate(e));return n>0&&n<=7}).sort((a,b)=>(nextDate(a)).localeCompare(nextDate(b)));
@@ -87,17 +88,17 @@ function today(body){const t=day(),hour=new Date().getHours();
  const early=events.concat(items("task").filter(x=>!x.done)).filter(e=>e.date&&+e.remind&&daysTo(e.date)>0&&daysTo(e.date)<=+e.remind).sort(byTime);
  const quick=(ic,label,fn)=>h("button",{class:"quick",onclick:fn},icon(ic,30),h("small",{},label));
  add(body,h("div",{class:"head"},h("div",{},h("div",{class:"rom",style:"text-align:left"},new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})),h("h1",{},(hour<11?"Guten Morgen":hour<18?"Hallo":"Guten Abend")+(S.name?", "+S.name:""))),h("button",{class:"avatar","aria-label":"Profil und Einstellungen",onclick:()=>go("me")},frameEl(levelOf(S.life||0),"mini"))),
-  h("div",{class:"quicks"},quick("calendar","Termin",()=>openForm("event",{date:t})),quick("bell","Aufgabe",()=>openForm("task",{date:t})),quick("cart","Einkauf",()=>{list="shop";go("lists")}),quick("note","Notiz",()=>openForm("note"))),
-  ...timers.map(timerCard),
-  hadithCard("home"),
-  progress(t),
-  S.city?(n=>row("Nächstes Gebet: "+n.name,n.time+" · in "+n.in,()=>go("pray"),icon("moon",24)))(nextPrayer()):null,
-  exam?h("div",{class:"hero"},h("small",{},"Nächste Klausur"),h("div",{},exam.name),h("b",{},until(daysTo(exam.date)))):null,
-  early.length?h("h3",{},"Erinnerung"):null,...early.map(e=>{const r=row(e.name,until(daysTo(e.date))+" · "+nice(e.date)+(e.time?" · "+e.time:""),()=>openForm(e.kind,e),icon("bell",24));r.classList.add("soon");return r}),
-  h("h3",{},"Heute"),...(todays.length+due.length?[...todays.map(e=>eventRow(e,t)),...due.map(taskRow)]:[empty("Heute steht nichts an.")]),
-  h("h3",{},"Gewohnheiten"),...(habits.length?habits.map(habitRow):[addBtn("Erste Gewohnheit",()=>openForm("habit"))]),
-  soon.length?h("h3",{},"Nächste 7 Tage"):null,...soon.map(e=>eventRow(e)),
-  shop||dueWords().length?h("h3",{},"Außerdem"):null,dueWords().length?row("Vokabeln wiederholen",dueWords().length+" fällig",()=>{vlang="";go("vocab")},icon("book",24)):null,shop?row("Einkaufsliste",shop+" offen",()=>{list="shop";go("lists")},icon("cart",28)):null)}
+  ...sec("quick",h("div",{class:"quicks"},quick("calendar","Termin",()=>openForm("event",{date:t})),quick("bell","Aufgabe",()=>openForm("task",{date:t})),quick("cart","Einkauf",()=>{list="shop";go("lists")}),quick("note","Notiz",()=>openForm("note")))),
+  ...sec("timer",...timers.map(timerCard)),
+  ...sec("hadith",hadithCard("home")),
+  ...sec("progress",progress(t)),
+  ...sec("prayer",S.city?(n=>row("Nächstes Gebet: "+n.name,n.time+" · in "+n.in,()=>go("pray"),icon("moon",24)))(nextPrayer()):null),
+  ...sec("exam",exam?h("div",{class:"hero"},h("small",{},"Nächste Klausur"),h("div",{},exam.name),h("b",{},until(daysTo(exam.date)))):null),
+  ...sec("remind",early.length?h("h3",{},"Erinnerung"):null,...early.map(e=>{const r=row(e.name,until(daysTo(e.date))+" · "+nice(e.date)+(e.time?" · "+e.time:""),()=>openForm(e.kind,e),icon("bell",24));r.classList.add("soon");return r})),
+  ...sec("today",h("h3",{},"Heute"),...(todays.length+due.length?[...todays.map(e=>eventRow(e,t)),...due.map(taskRow)]:[empty("Heute steht nichts an.")])),
+  ...sec("habits",h("h3",{},"Gewohnheiten"),...(habits.length?habits.map(habitRow):[addBtn("Erste Gewohnheit",()=>openForm("habit"))])),
+  ...sec("week",soon.length?h("h3",{},"Nächste 7 Tage"):null,...soon.map(e=>eventRow(e))),
+  ...sec("more",shop||dueWords().length?h("h3",{},"Außerdem"):null,dueWords().length?row("Vokabeln wiederholen",dueWords().length+" fällig",()=>{vlang="";go("vocab")},icon("book",24)):null,shop?row("Einkaufsliste",shop+" offen",()=>{list="shop";go("lists")},icon("cart",28)):null))}
 
 /* ---- Kalender ---- */
 let month=null,picked=null;

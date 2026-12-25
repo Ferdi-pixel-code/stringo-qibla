@@ -1,7 +1,9 @@
 // Eigene Seite (ohne Claude): GPS, Dateien, offline.
 if(WEB){
  document.documentElement.classList.add("web");
- downloads={save:async({filename,data})=>{const url=URL.createObjectURL(new Blob([data],{type:filename.endsWith(".ics")?"text/calendar":"application/json"})),a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}};
+ downloads={save:async({filename,data})=>{
+  if(filename.endsWith(".json")){const file=new File([data],filename,{type:"application/json"});
+   if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")throw{code:"declined"}}}}const url=URL.createObjectURL(new Blob([data],{type:filename.endsWith(".ics")?"text/calendar":"application/json"})),a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}};
 
  // Standort und Kompass laufen nur, solange die Gebetsseite offen ist
  let gpsError="",watch=null,active=false;
