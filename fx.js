@@ -14,3 +14,5 @@ function checkOff(btn,fn,after){if(btn.dataset.busy)return;btn.dataset.busy=1;bt
  const kind=row_?.classList.contains("pray")?"prayer":tab==="lists"&&list==="shop"?"shop":row_?.classList.contains("habit")?"habit":"done";
  feel(kind);tone({prayer:[523,784,1047],shop:[988,1319],habit:[587,740,988],done:[660,880,1320]}[kind]);burst(btn,kind==="prayer");
  setTimeout(()=>{fn();if(!L)home();after?.()},calm()?0:420)}
+// Startbildschirm nach der Animation entfernen
+document.getElementById("splash")?.addEventListener("animationend",e=>{if(e.animationName==="splashout")e.currentTarget.remove()});
