@@ -69,22 +69,35 @@ function prayerStats(){if(!statMonth)statMonth=day().slice(0,7);
 /* ---- Dhikr ---- */
 const DHIKR=[["SubhanAllah",33],["Alhamdulillah",33],["Allahu akbar",34],["La ilaha illallah",100],["Astaghfirullah",100]];
 let dhikrSave=null,beadPos=null,beadFrame=0;
-// Gebetskette in 3D: 33 Perlen und die große Imam-Perle auf einem gekippten Kreis. Jeder Tipp zieht eine Perle weiter.
-function tesbih(start){const NS="http://www.w3.org/2000/svg",SLOTS=34,STEP=2*Math.PI/SLOTS,uid_="t"+rnd(1e9);
- const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 340 325");svg.setAttribute("aria-hidden","true");
- const ball=(id,a,b,c)=>`<radialGradient id="${uid_+id}" cx=".34" cy=".3" r=".75"><stop stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
- svg.innerHTML=`<defs>${ball("w","#ffe3b8","#b7712e","#3a1c06")}${ball("g","#d6fff0","#2fc990","#064a33")}${ball("i","#fff6cf","#e0a92a","#5a3a00")}</defs><ellipse cx="170" cy="140" rx="140" ry="102" fill="none" stroke="#6b5434" stroke-width="2.5"/><g></g>`;
+// Tesbih aus Bernstein: 33 Perlen, nach je 11 ein Trenner, die Imam-Perle mit Quaste.
+// Gezählte Perlen wandern wie in der Hand über die Lücke unten auf die andere Seite.
+function tesbih(start){const NS="http://www.w3.org/2000/svg",u="t"+rnd(1e9),CX=170,CY=132,RX=140,RY=100,GAP=1.7;
+ // Reihenfolge auf der Schnur mit Platzbedarf
+ const parts=[["imam",1.5]];for(let n=1;n<=33;n++){parts.push(["bead",1,n]);if(n===11||n===22)parts.push(["sep",.55])}
+ let L=0;const end=[];for(const p of parts){p.c=L+p[1]/2;L+=p[1];if(p[0]==="bead")end[p[2]]=L}end[0]=parts[0][1];
+ // gleichmäßige Abstände auf der Ellipse (nach Bogenlänge)
+ const table=[0];let len=0,px=CX+RX,py=CY;for(let i=1;i<=360;i++){const a=i*Math.PI/180,x=CX+RX*Math.cos(a),y=CY+RY*Math.sin(a);len+=Math.hypot(x-px,y-py);px=x;py=y;table.push(len)}
+ const angleAt=s_=>{s_=((s_%len)+len)%len;let lo=0,hi=360;while(hi-lo>1){const m=(lo+hi)>>1;table[m]<s_?lo=m:hi=m}return(lo+(s_-table[lo])/(table[hi]-table[lo]))*Math.PI/180};
+ const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 340 335");svg.setAttribute("aria-hidden","true");
+ const grad=(id,stops,extra='cx=".36" cy=".3" r=".78"')=>`<radialGradient id="${u+id}" ${extra}>${stops.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join("")}</radialGradient>`;
+ svg.innerHTML=`<defs>${grad("a",[[0,"#ffe9a8"],[.3,"#f0a32c"],[.72,"#a14d08"],[1,"#3d1700"]])}${grad("g",[[0,"#fff3c4"],[.45,"#d7a234"],[1,"#5c3a05"]])}
+  <linearGradient id="${u}s" x1="0" x2="1"><stop stop-color="#7a4f0c"/><stop offset=".4" stop-color="#ffe28a"/><stop offset="1" stop-color="#7a4f0c"/></linearGradient></defs>
+  <ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke="#8a6a34" stroke-width="1.6"/><g></g>`;
  const layer=svg.lastChild;
- const beads=Array.from({length:SLOTS},(_,i)=>{const g=document.createElementNS(NS,"g"),imam=i===33;
-  g.innerHTML=imam?`<path d="M-3 14l-9 44M0 14v48M3 14l9 44M-1.500 14l-4 48M1.500 14l4 48" stroke="#d9a62e" stroke-width="1.800" stroke-linecap="round" fill="none"/><rect x="-5" y="9" width="10" height="12" rx="4" fill="url(#${uid_}i)"/><circle r="15" fill="url(#${uid_}i)"/>`
-   :`<ellipse cx="3" cy="13" rx="10" ry="4" fill="#000" opacity=".35"/><circle r="12" fill="url(#${uid_}w)"/>`;return{g,i,imam,ball:g.lastChild}});
- function draw(pos){beads.map(b=>{const a=Math.PI/2+(b.i+.5-pos)*STEP,depth=Math.sin(a);return{b,depth,x:170+140*Math.cos(a),y:140+102*depth}}).sort((p,q)=>p.depth-q.depth)
-   .forEach(({b,depth,x,y})=>{b.g.setAttribute("transform",`translate(${x} ${y}) scale(${1+depth*.22})`);b.g.style.opacity=.72+.28*(depth+1)/2;layer.append(b.g)})}
+ const bead=`<g class="turn"><ellipse rx="11.6" ry="10.8" fill="url(#${u}a)"/><path d="M-7 3Q-1 7 7 2" stroke="#ffd070" stroke-width="1.3" opacity=".35" fill="none"/><path d="M-5-2Q1 1 8-3" stroke="#5a2600" stroke-width="1" opacity=".3" fill="none"/></g>
+  <ellipse cx="-3.8" cy="-4.4" rx="3.6" ry="2.5" fill="#fff" opacity=".75" transform="rotate(-35 -3.8 -4.4)"/><path d="M-6 8Q1 11.500 8 6" stroke="#ffcf6e" stroke-width="1.4" fill="none" opacity=".55" stroke-linecap="round"/>`;
+ const sep=`<g class="turn"><rect x="-3.5" y="-10" width="7" height="20" rx="3.5" fill="url(#${u}g)"/><path d="M0-8v16" stroke="#fff0b8" stroke-width="1" opacity=".6"/></g>`;
+ // Quaste aus vielen Seidenfäden
+ const tassel=Array.from({length:23},(_,i)=>{const k=(i-11)/11,x=k*17+(i%3-1),y=88-Math.abs(k)*8+(i%4)*2;return`<path d="M${k*4} 50Q${k*8} 66 ${x} ${y}" stroke="${["#d9a62e","#f4cf6a","#a9761a"][i%3]}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`}).join("");
+ const imam=`${tassel}<ellipse cy="0" rx="11" ry="10" fill="url(#${u}a)"/><path d="M-5 8h10l-1.500 5h-7z" fill="url(#${u}s)"/><path d="M-4 13C-9 22-8 30-3 36h6c5-6 6-14 1-23z" fill="url(#${u}a)"/><rect x="-5" y="35" width="10" height="5" rx="2" fill="url(#${u}s)"/><circle cy="45" r="6.500" fill="url(#${u}a)"/><path d="M-6 49h12l1 6h-14z" fill="url(#${u}s)"/><ellipse cx="-3.500" cy="-4" rx="3" ry="2" fill="#fff" opacity=".7"/><ellipse cx="-3" cy="21" rx="1.500" ry="6" fill="#fff" opacity=".45"/>`;
+ for(const p of parts){const g=document.createElementNS(NS,"g");g.innerHTML=p[0]==="bead"?bead:p[0]==="sep"?sep:imam;p.g=g;p.turn=g.querySelector(".turn")}
+ function draw(pos){const unit=len/(L+GAP),front=table[90]; // Bogenlänge bis ganz unten
+  parts.map(p=>{const d=(((p.c-pos+L/2)%L)+L)%L-L/2,a=angleAt(front+(d+GAP*Math.max(-.5,Math.min(.5,d)))*unit),depth=Math.sin(a);
+     return{p,depth,x:CX+RX*Math.cos(a),y:CY+RY*depth,tilt:Math.atan2(RY*Math.cos(a),-RX*Math.sin(a))*180/Math.PI}}).sort((m,n)=>m.depth-n.depth)
+   .forEach(({p,depth,x,y,tilt})=>{p.g.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(.98+depth*.17).toFixed(3)})`);p.turn?.setAttribute("transform",`rotate(${tilt.toFixed(1)})`);p.g.style.filter=depth<0?`brightness(${(1+depth*.3).toFixed(2)})`:"";layer.append(p.g)})}
  const slot=n=>n<1?0:(n-1)%33+1;
- function move(n){const from=beadPos??slot(n),d=((slot(n)-from)%SLOTS+SLOTS*1.5)%SLOTS-SLOTS/2,to=from+d,t0=performance.now(),id=++beadFrame;
-  // gezählte Perlen leuchten grün
-  beads.forEach(b=>{if(!b.imam)b.ball.setAttribute("fill",`url(#${uid_}${b.i<slot(n)?"g":"w"})`)});
-  const f=now=>{if(id!==beadFrame)return;const k=calm()?1:Math.min(1,(now-t0)/260);beadPos=from+d*(1-(1-k)**3);draw(beadPos);if(k<1)requestAnimationFrame(f);else beadPos=(to%SLOTS+SLOTS)%SLOTS};
+ function move(n){const to=end[slot(n)],from=beadPos??to,d=(((to-from+L/2)%L)+L)%L-L/2,t0=performance.now(),id=++beadFrame;
+  const f=now=>{if(id!==beadFrame)return;const k=calm()?1:Math.min(1,(now-t0)/240);beadPos=from+d*(1-(1-k)**3);draw(beadPos);if(k<1)requestAnimationFrame(f);else beadPos=to};
   draw(from);requestAnimationFrame(f)}
  beadPos=null;move(start);return{el:svg,move}}
 function dhikrState(){S.dhikr=S.dhikr||{total:0,p:0,cur:0};if(S.dhikr.d!==day()){S.dhikr.d=day();S.dhikr.today=0}return S.dhikr}
