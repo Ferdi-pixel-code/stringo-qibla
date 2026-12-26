@@ -34,7 +34,9 @@ const WISSEN_THOUGHTS=[
 ["Die goldene Regel",["„Behandle andere so, wie du selbst behandelt werden möchtest.“ Gedanken dieser Art gibt es in vielen Religionen und Kulturen.","Auch ein bekannter Hadith sagt, man solle seinem Bruder wünschen, was man sich selbst wünscht."],"Mitgefühl beginnt damit, sich in andere hineinzuversetzen.",["Frag dich: Wie würde ich mich fühlen?","Sei fair, auch wenn niemand zuschaut."]],
 ["Prüfe, was du hörst",["Der Gelehrte Ibn Chaldun kritisierte im 14. Jahrhundert, dass viele Geschichtsschreiber Berichte ungeprüft weitergaben.","Er verlangte zu fragen: Ist das überhaupt möglich? Wer erzählt es, und warum?"],"Nicht jede Nachricht ist wahr, nur weil sie oft wiederholt wird.",["Prüfe, bevor du etwas weiterschickst.","Frag nach der Quelle."]]];
 const WISSEN_KINDS=[["Wahre Geschichte",WISSEN_STORIES],["Fakt",WISSEN_FACTS],["Zum Nachdenken",WISSEN_THOUGHTS]];
-function wissenOf(n){const i=n%30,[kind,list]=WISSEN_KINDS[i%3];return[kind,...list[Math.floor(i/3)]]}
+// reihum aus den drei Arten, bis alle einmal dran waren
+function wissenOrder(){const all=[];for(let j=0;WISSEN_KINDS.some(k=>k[1][j]);j++)for(const[kind,list]of WISSEN_KINDS)if(list[j])all.push([kind,...list[j]]);return all}
+function wissenOf(n){const all=wissenOrder();return all[n%all.length]}
 const wissenToday=()=>wissenOf(Math.floor(Date.parse(day())/864e5));
 function openWissen(){const[kind,title,text,meaning,lessons]=wissenToday(),close=()=>sheet.remove();
  const sheet=h("div",{class:"sheet",onclick:e=>{if(e.target===sheet)close()}},h("form",{class:"story",onsubmit:e=>e.preventDefault()},h("small",{},"Wusstest du? · "+kind),h("h2",{},title),...text.map(p=>h("p",{},p)),
