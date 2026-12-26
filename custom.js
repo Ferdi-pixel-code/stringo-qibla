@@ -1,5 +1,5 @@
 // Startseite selbst zusammenstellen und an die Sicherung erinnern.
-const SECTIONS=[["ramadan","Ramadan"],["level","Level-Karte"],["hadith","Hadith und Geschichte"],["wissen","Wusstest du?"],["prayer","Nächstes Gebet"],["quick","Schnellknöpfe"],["timer","Laufende Timer"],["progress","Tagesfortschritt"],["today","Heute"],["habits","Gewohnheiten"],["remind","Erinnerungen"],["exam","Nächste Klausur"],["week","Nächste 7 Tage"],["more","Außerdem (Einkauf, Vokabeln)"]];
+const SECTIONS=[["ramadan","Ramadan"],["level","Level-Karte"],["hadith","Hadith und Geschichte"],["wissen","Wusstest du?"],["mut","Mentale Stärke"],["prayer","Nächstes Gebet"],["quick","Schnellknöpfe"],["timer","Laufende Timer"],["progress","Tagesfortschritt"],["today","Heute"],["habits","Gewohnheiten"],["remind","Erinnerungen"],["exam","Nächste Klausur"],["week","Nächste 7 Tage"],["more","Außerdem (Einkauf, Vokabeln)"]];
 const homeOrder=()=>{const known=SECTIONS.map(s=>s[0]),saved=(S.home?.order||[]).filter(id=>known.includes(id));
  // neue Abschnitte an ihrem Standardplatz einfügen
  known.forEach((id,i)=>{if(!saved.includes(id))saved.splice(i,0,id)});return saved};
