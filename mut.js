@@ -101,12 +101,32 @@ const MUT=[
 ["Wer sich überwindet, sammelt Vertrauen in sich selbst.","Stringo","Dusch die letzten Sekunden etwas kühler, wenn du gesund bist, oder wähl eine andere kleine Überwindung."],
 ["Hoffnung ist kein Warten, sondern Weitermachen.","Stringo","Tu eine Sache für etwas, das du dir wünschst."],
 ["Mach heute etwas, für das dein zukünftiges Ich dankbar ist.","Stringo","Erledige eine Kleinigkeit, die morgen Stress spart."]];
-const mutToday=()=>MUT[Math.floor(Date.parse(day())/864e5)%MUT.length];
-function openMut(){const[q,who,task]=mutToday(),close=()=>sheet.remove();
- const sheet=h("div",{class:"sheet",onclick:e=>{if(e.target===sheet)close()}},h("form",{class:"story",onsubmit:e=>e.preventDefault()},h("small",{},"Mentale Stärke · Spruch des Tages"),h("h2",{},"„"+q+"“"),h("cite",{},"— "+who),
-  h("div",{class:"storyhelp"},h("h3",{},"Deine Übung heute"),h("p",{},task)),h("button",{class:"btn",type:"button",onclick:close},"Fertig")));
+// Kurze wahre Geschichten, jeden fünften Tag statt eines Spruchs. [Titel, [Absätze], Lehre, Übung]
+const MUT_STORIES=[
+["Zusammen über die Ziellinie",["Bei Olympia 1992 riss dem Läufer Derek Redmond mitten im 400-Meter-Halbfinale ein Muskel.","Er humpelte weiter. Sein Vater kam von der Tribüne, stützte ihn, und gemeinsam gingen sie ins Ziel."],"Stark sein heißt auch, sich stützen zu lassen.","Nimm heute eine angebotene Hilfe an."],
+["Zwölfmal abgelehnt",["Das erste Harry-Potter-Buch von J. K. Rowling wurde von zwölf Verlagen abgelehnt.","Dann nahm ein kleinerer Verlag es an, und es wurde weltberühmt."],"Ein Nein ist oft nur ein Nein von dieser einen Stelle.","Frag bei etwas, das abgelehnt wurde, noch woanders."],
+["Zurück aufs Brett",["Die Surferin Bethany Hamilton verlor mit 13 Jahren durch einen Haiangriff einen Arm.","Schon bald stand sie wieder auf dem Surfbrett, lernte neu zu paddeln und gewann später Wettkämpfe."],"Anders zu machen ist besser als aufzuhören.","Such für ein Hindernis eine zweite Methode."],
+["Beim fünften Versuch",["Diana Nyad wollte von Kuba nach Florida schwimmen, rund 170 Kilometer. Vier Versuche scheiterten.","2013, mit 64 Jahren, kam sie beim fünften Versuch an."],"Alter und frühere Fehlversuche entscheiden nicht allein.","Hol ein aufgegebenes Ziel wieder hervor."],
+["Die Grenze im Kopf",["Lange galt eine Meile unter vier Minuten als kaum möglich. 1954 schaffte es Roger Bannister.","Nur wenige Wochen später unterbot auch ein anderer Läufer die Marke, danach viele."],"Manche Grenzen halten nur, bis einer zeigt, dass es geht.","Prüf eine Grenze, die du dir selbst gesetzt hast."],
+["„Einer, Einer“",["Bilal ibn Rabah wurde in Mekka als Sklave gefoltert, weil er den Islam angenommen hatte. Er wiederholte: „Ahad, Ahad“ (Einer, Einer).","Abu Bakr kaufte ihn frei. Später wurde Bilal der erste Gebetsrufer."],"Ein fester Glaube gibt Halt, wenn alles andere wankt.","Erinnere dich an das, was dir wirklich heilig ist."],
+["Philosophie in der Zelle",["Der US-Pilot James Stockdale war über sieben Jahre in Vietnam gefangen, oft unter Folter.","Er sagte, die Lehren Epiktets hätten ihm geholfen: auf das zu achten, was in seiner Macht lag."],"Selbst wenn vieles genommen wird, bleibt die eigene Haltung.","Nenne eine Sache, die heute ganz in deiner Hand liegt."],
+["Die Fabrik brennt",["1914 brannte ein großer Teil von Thomas Edisons Fabrik ab. Er war damals 67 Jahre alt.","Statt aufzugeben, begann er sofort mit dem Wiederaufbau, und bald wurde wieder produziert."],"Nach dem Verlust zählt der nächste Handgriff.","Ging etwas schief? Tu den ersten Schritt zur Reparatur."],
+["Mit Prothese auf den Everest",["Arunima Sinha aus Indien verlor 2011 bei einem Überfall im Zug einen Unterschenkel.","Zwei Jahre später stand sie auf dem Gipfel des Mount Everest."],"Ein Ziel kann Kraft geben, wieder aufzustehen.","Setz dir ein Ziel, das dich nach vorn zieht."],
+["Barfuß zum Gold",["1960 lief der Äthiopier Abebe Bikila den olympischen Marathon in Rom barfuß.","Er gewann in Weltbestzeit."],"Warte nicht auf die perfekte Ausrüstung.","Fang mit dem an, was du hast."],
+["Alle kamen heim",["1915 wurde das Schiff des Polarforschers Ernest Shackleton vom Eis zerdrückt.","Er hielt die Mannschaft zusammen, segelte in einem kleinen Boot Hilfe holen, und alle Männer seines Schiffes überlebten."],"In der Not zählen Ruhe, Verantwortung und Zusammenhalt.","Muntere heute jemanden auf."],
+["„Geh weiter“",["1970 verletzte sich Bruce Lee beim Krafttraining schwer am Rücken und musste lange liegen.","Er nutzte die Zeit zum Lesen und Schreiben. Auf eine Karte schrieb er „Walk on!“, also „Geh weiter!“, und kehrte zum Training zurück."],"Auch eine Zwangspause kann dich wachsen lassen.","Schreib dir einen kurzen Satz auf, der dich weitertreibt."],
+["Rückwärts über die Latte",["Der Hochspringer Dick Fosbury kam mit den üblichen Techniken nicht gut zurecht. Er sprang mit dem Rücken zuerst und wurde belächelt.","1968 gewann er Olympiagold. Heute springen fast alle so."],"Dein eigener Weg darf ungewöhnlich sein.","Probier etwas auf deine Art."],
+["Kiesel im Mund",["Der Grieche Demosthenes soll als junger Mann undeutlich gesprochen haben und ausgelacht worden sein.","Nach der Überlieferung übte er mit Kieselsteinen im Mund und gegen das Meeresrauschen und wurde ein berühmter Redner."],"Schwächen lassen sich trainieren.","Übe fünf Minuten genau das, was dir schwerfällt. Aber ohne Steine."],
+["Schwimmen um das Leben",["2015 floh die junge Syrerin Yusra Mardini. Als der Motor des überfüllten Bootes ausfiel, sprang sie mit anderen ins Meer und half, es stundenlang an Land zu bringen.","Ein Jahr später schwamm sie bei den Olympischen Spielen."],"Was du übst, kann eines Tages anderen helfen.","Tu heute etwas für jemanden, das nur du so tun kannst."]];
+// liefert entweder {story:[…]} oder {quote:[…]}
+function mutOf(n){return n%5===0?{story:MUT_STORIES[(n/5)%MUT_STORIES.length]}:{quote:MUT[(n-Math.floor(n/5)-1)%MUT.length]}}
+const mutToday=()=>mutOf(Math.floor(Date.parse(day())/864e5));
+function openMut(){const{story,quote}=mutToday(),close=()=>sheet.remove(),box=(t,text)=>[h("h3",{},t),h("p",{},text)];
+ const body=story?[h("small",{},"Mentale Stärke · Wahre Geschichte"),h("h2",{},story[0]),...story[1].map(p=>h("p",{},p)),h("div",{class:"storyhelp"},...box("Was du daraus lernst",story[2]),...box("Deine Übung heute",story[3]))]
+  :[h("small",{},"Mentale Stärke · Spruch des Tages"),h("h2",{},"„"+quote[0]+"“"),h("cite",{},"— "+quote[1]),h("div",{class:"storyhelp"},...box("Deine Übung heute",quote[2]))];
+ const sheet=h("div",{class:"sheet",onclick:e=>{if(e.target===sheet)close()}},h("form",{class:"story",onsubmit:e=>e.preventDefault()},...body,h("button",{class:"btn",type:"button",onclick:close},"Fertig")));
  document.body.append(sheet)}
 const todayWithMut=today;
-today=body=>{todayWithMut(body);const[q,who]=mutToday();
- const card=h("button",{class:"hadith home wissen","data-s":"mut",onclick:openMut},h("small",{},"Mentale Stärke"),h("p",{},"„"+q+"“"),h("cite",{},"— "+who),h("span",{class:"readmore"},"Übung des Tages ›"));
+today=body=>{todayWithMut(body);const{story,quote}=mutToday();
+ const card=h("button",{class:"hadith home wissen","data-s":"mut",onclick:openMut},h("small",{},story?"Mentale Stärke · Wahre Geschichte":"Mentale Stärke"),h("p",{},story?story[0]:"„"+quote[0]+"“"),h("cite",{},story?"Eine kurze Geschichte über innere Stärke":"— "+quote[1]),h("span",{class:"readmore"},story?"Geschichte lesen ›":"Übung des Tages ›"));
  const after=body.querySelector('[data-s="wissen"]')||body.querySelector(".hadith.home");after?after.after(card):body.append(card)};
